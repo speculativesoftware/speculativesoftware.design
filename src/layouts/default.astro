@@ -1,0 +1,85 @@
+---
+import { Font } from "astro:assets";
+import { PREVIEW_URL, STAGING } from "astro:env/server";
+import { colors, exhibition, site, studio } from "../data/site";
+import { excerpt } from "../lib/rich-text";
+import "../styles/globals.css";
+
+interface Props {
+	title?: string;
+	author?: string;
+	description?: string;
+	article?: {
+		title: string;
+		authorUrl?: string;
+		keywords: string[];
+		image?: string | { src: string; width: number; height: number };
+	};
+}
+
+const {
+	title = exhibition.title,
+	author = studio.title,
+	description = site.description,
+	article,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = article?.image || { ...site.image, src: site.image.path };
+const imageOrigin = STAGING && PREVIEW_URL ? PREVIEW_URL : Astro.site;
+const shareImage = new URL(
+	typeof image === "string" ? image : image.src,
+	import.meta.env.DEV ? Astro.url : imageOrigin,
+);
+---
+
+<!doctype html>
+<html lang="en" style={{ "--blue": colors.blue, "--white": colors.white }}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<meta name="description" content={excerpt(description, 150)} />
+		<link rel="canonical" href={canonical} />
+		<meta name="author" content={author} />
+		<meta name="robots" content={STAGING ? "noindex, nofollow" : "max-image-preview:large"} />
+		<meta name="theme-color" content={colors.blue} />
+		<meta name="color-scheme" content="light" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="sitemap" href="/sitemap.xml" type="application/xml" />
+		<link rel="alternate" href="/llms.txt" type="text/plain" title="Plain text overview" />
+
+		<!-- Open Graph and social previews -->
+		<meta property="og:type" content={article ? "article" : "website"} />
+		{article?.authorUrl && <meta property="article:author" content={article.authorUrl} />}
+		{article?.keywords.map((keyword) => (
+			<meta property="article:tag" content={keyword} />
+		))}
+		<meta property="og:site_name" content={site.name} />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:title" content={article?.title ?? title} />
+		<meta property="og:description" content={excerpt(description, 125)} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={shareImage} />
+		{typeof image !== "string" && (
+			<>
+				<meta property="og:image:width" content={String(image.width)} />
+				<meta property="og:image:height" content={String(image.height)} />
+			</>
+		)}
+		{!article?.image && (
+			<>
+				<meta property="og:image:alt" content={site.image.alt} />
+				<meta name="twitter:image:alt" content={site.image.alt} />
+			</>
+		)}
+		<!-- X reads title, description and image from the Open Graph tags -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-mono" />
+		<slot name="head" />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>
