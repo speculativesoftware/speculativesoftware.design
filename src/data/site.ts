@@ -33,15 +33,19 @@ export const exhibition = {
 		country: "DE",
 	},
 	/** Two paragraphs, separated by an empty line */
-	description:
-		"“Fork the Future: Speculating with Software” is an exhibition that explores software as the most dominant medium of our time. We continue to harvest software with little acknowledgement of its societal impacts. Every piece of data, every interface, every algorithm and platform carries biased assumptions that determine our digital interactions, worldview and behavior, and yet, these assumptions are rarely challenged. Software is as society-shaping as our very own use of it. No app, no design, no interaction is neutral.\n\nThe exhibition showcases ongoing research and design projects from students of M.A programme, Speculative Software Design Studio at University of Applied Sciences, Potsdam.",
+	description: `"Fork the Future: Speculating with Software" is an exhibition that explores software as the most dominant medium of our time. We continue to build software with little acknowledgement of its societal impacts.
+
+Every piece of data, every interface, every algorithm and platform carries biased assumptions that determine our digital interactions, worldview and behavior, and yet, these assumptions are rarely challenged. Software is as society-shaping as our very own use of it. Every app, every design, every interaction shapes how we behave.
+
+The exhibition showcases ongoing research and design projects from students of M.A programme, Speculative Software Design Studio at University of Applied Sciences, Potsdam.
+`,
 };
 
 export const studio = {
 	title: "M.A. Speculative Software Studio",
 	university: "University of Applied Sciences Potsdam",
 	description:
-		"The [Master Studio Speculative Software](https://interface.fh-potsdam.de/ma-speculative-software/) at the [Design Department](https://www.fh-potsdam.de/en/study-further-education/departments/design-department) of the [Fachhochschule Potsdam](https://www.fh-potsdam.de/en) is dedicated to the design and exploration of creative, experimental software user interfaces. It is part of a full-time two-year Master programme led by Prof. Boris Müller.",
+		"The [Master Studio Speculative Software](https://interface.fh-potsdam.de/ma-speculative-software/) at the [Design Department](https://www.fh-potsdam.de/en/study-further-education/departments/design-department) of the [University of Applied Sciences, Potsdam](https://www.fh-potsdam.de/en) is dedicated to the design and exploration of creative, experimental software user interfaces. It is part of a full-time two-year Master programme led by Prof. Boris Müller.",
 };
 
 /** The button that switches the noise on and off */
@@ -79,7 +83,7 @@ export const colors = { blue: "#0000ff", white: "#ffffff" };
 
 export const site = {
 	name: exhibition.name,
-	description: `${exhibition.title}. An exhibition at Galerie ${venue.name}, ${venue.city}, ${dates}.`,
+	description: `Exhibition "${exhibition.name}: ${exhibition.subtitle}" explores software as the dominant medium of our time. ${dateLines[0]}. ${dateLines[1]} at Galerie erstererster, Berlin.`,
 	/** The preview image of a shared link: public/og-image.jpg */
 	image: {
 		path: "/og-image.jpg",
