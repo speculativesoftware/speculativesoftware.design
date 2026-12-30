@@ -6,7 +6,7 @@ import type { CollectionEntry } from "astro:content";
 import Link from "../components/Link.astro";
 import { exhibition, participants, site } from "../data/site";
 import { firstParagraph } from "../lib/project-description";
-import { descriptionText, excerpt } from "../lib/rich-text";
+import { descriptionText, excerpt, warnIfDescriptionTooLong } from "../lib/rich-text";
 import DefaultLayout from "./default.astro";
 
 interface Props {
@@ -22,6 +22,7 @@ const pageTitle =
 const summary = description
 	? await descriptionText(description)
 	: firstParagraph(project.rendered?.html);
+if (summary) warnIfDescriptionTooLong(summary, project.filePath ?? project.id);
 const AuthorTag = title ? "p" : "h1";
 const shareImage =
 	typeof splashImage === "object"

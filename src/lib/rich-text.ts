@@ -29,7 +29,21 @@ export async function descriptionText(markdown: string) {
 	return plainText((await renderer.render(markdown)).code);
 }
 
+export function warnIfDescriptionTooLong(text: string, source: string) {
+	if (!import.meta.env.PROD) return;
+	const length = Array.from(text).length;
+	const limits = [];
+	if (length > 125) limits.push("og:description (125)");
+	if (length > 150) limits.push("meta description (150)");
+	if (limits.length) {
+		console.warn(
+			`[WARN] [metadata] ${source}: description has ${length} characters, exceeding ${limits.join(" and ")}.`,
+		);
+	}
+}
+
 export const siteDescription = await descriptionText(site.description);
+warnIfDescriptionTooLong(siteDescription, "src/data/site.ts (site.description)");
 
 /** Shorten preview text at a word boundary, counting the ellipsis in the limit. */
 export function excerpt(text: string, limit: number): string {
