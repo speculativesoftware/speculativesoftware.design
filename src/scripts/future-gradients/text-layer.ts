@@ -119,7 +119,8 @@ export function showSoundLabel() {
 // the line never has a gap, and sets its speed: as many title font sizes per
 // second as --ticker-speed says, times the line's own factor (--date-speed etc.).
 function fillTickers() {
-	const title = tickerTracks.get("title")?.firstElementChild as HTMLElement | undefined;
+	// The title's line, or on participants' pages the hidden element of its size
+	const title = root!.querySelector<HTMLElement>('[data-item="title"]');
 	if (!title) return;
 	const styles = getComputedStyle(title);
 	const custom = getComputedStyle(root!);

@@ -61,6 +61,19 @@ export const participants = {
 	projectLink: "View project",
 };
 
+/** Shown on every participant's page until their texts and images are there */
+export const profile = {
+	homeLink: "Back to Home",
+	/** Label of the section in the top row */
+	aboutLabel: "About the Project",
+	/** About five lines on the desktop; wraps like the exhibition's text */
+	aboutText:
+		"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse.",
+	author: "Author Name",
+	/** Runs through the middle of the page */
+	title: "Project Title",
+};
+
 /** The bar at the bottom. It does not open a section. */
 export const legal = [
 	{ text: "Privacy", href: "https://www.fh-potsdam.de/datenschutz" },

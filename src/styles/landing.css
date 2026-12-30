@@ -213,19 +213,24 @@
 		width: auto;
 	}
 
+	/* A link or a plain text in a menu bar is centered in its row, as a button is */
+	.js :is(a, p).bar-text {
+		align-content: center;
+	}
+
 	/* Desktop controls advertise their action before hover and invert individually */
-	.js[data-format="desktop"] button.bar-text {
+	.js[data-format="desktop"] :is(a, button).bar-text {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
 
-	.js[data-format="desktop"] :is(button.bar-text, .legal a):focus-visible {
+	.js[data-format="desktop"] :is(a.bar-text, button.bar-text, .legal a):focus-visible {
 		background: var(--white);
 		color: var(--blue);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.js[data-format="desktop"] :is(button.bar-text, .legal a):hover {
+		.js[data-format="desktop"] :is(a.bar-text, button.bar-text, .legal a):hover {
 			background: var(--white);
 			color: var(--blue);
 		}
@@ -380,6 +385,37 @@
 	.js .ticker__item::after {
 		content: attr(data-separator);
 		content: attr(data-separator) / "";
+	}
+
+	/* --- The image in the upper half of a participant's page --- */
+
+	/* Takes no clicks itself: the canvas under it does */
+	.js .profile-image {
+		left: 0;
+		width: 100%;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.profile-image img,
+	.profile-image canvas {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.profile-image {
+		position: relative;
+	}
+
+	.profile-image canvas {
+		position: absolute;
+		inset: 0;
+		image-rendering: pixelated;
+	}
+
+	:root:not(.js) .profile-image {
+		height: 20rem;
 	}
 
 	/* --- Information sections --- */

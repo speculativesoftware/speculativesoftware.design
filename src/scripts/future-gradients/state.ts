@@ -10,7 +10,12 @@ export type ItemName =
 	| "title"
 	| "subtitle"
 	| "sound"
-	| "legal";
+	| "legal"
+	// On participants' pages
+	| "home"
+	| "about"
+	| "author"
+	| "image";
 
 /** The running lines of the middle, which the script measures */
 export type TickerName = "date" | "title" | "subtitle";
@@ -28,6 +33,10 @@ export interface TextRow {
 	inverted?: boolean;
 	/** Stays in place on the screen, on top of the rows that sections move: at the top or the bottom */
 	fixed?: "top" | "bottom";
+	/** Holds an image instead of text */
+	image?: boolean;
+	/** Not a text row at all, but one gradient row of the given height */
+	gradient?: boolean;
 }
 
 /** A row of the screen, a text row or a gradient row */
@@ -47,7 +56,7 @@ export interface GlitchStrip {
 	opacities: number[]; // one per block, stable until the next cut
 }
 
-export type SectionName = "studio" | "exhibition" | "participants" | "address" | "swipe";
+export type SectionName = "studio" | "exhibition" | "participants" | "address" | "swipe" | "about";
 
 /**
  * An information section. It opens right below a row, or above it, and shift is
@@ -58,8 +67,8 @@ export interface Section {
 	panels: SectionName[];
 	/** The row, as an index into the slots, that the section opens below or above */
 	anchor: () => number;
-	/** The text row whose blue also opens it, or -1 */
-	trigger: () => number;
+	/** The text rows whose blue also opens it; -1 for none */
+	trigger: () => number | number[];
 	/** Opens upward: the rows above its anchor move up, instead of those below moving down */
 	opensUp: boolean;
 	units: number; // height when open, measured from the HTML of its texts
@@ -78,6 +87,7 @@ export const view = {} as {
 
 export const state = {
 	isMobile: false,
+	isProfile: false, // a participant's page instead of the homepage
 	textRows: [] as TextRow[],
 	sections: [] as Section[],
 

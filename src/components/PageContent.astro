@@ -4,6 +4,8 @@
 // paints the gradients and backgrounds behind it. Either way, all text is real
 // text: readable by assistive technology and agents, zoomable, selectable and
 // translatable.
+import { Image } from "astro:assets";
+import { studio } from "../data/site";
 import type { PageModel, PageSection } from "../lib/page-model";
 import Link from "./Link.astro";
 
@@ -12,7 +14,7 @@ interface Props {
 }
 
 const { model } = Astro.props;
-const { heading, sections, tickers, sound, legal } = model;
+const { heading, sections, tickers, sound, legal, profile } = model;
 
 // Place of a section's lines on the 12-column grid (see landing.css)
 const gridVars = ({ column, lastColumn }: PageSection) => ({
@@ -27,15 +29,32 @@ const separator = " · ";
 // What CSS needs to size the top row's texts to fit their columns (--bar-size) and
 // the length of the studio's title and the columns of its text.
 const chars = (text: string) => [...text].length;
-const studio = sections.find(({ id }) => id === "studio")!;
+// The studio's section runs from column 8 to 12. Profiles have no such section,
+// but their menu bars are the same size.
 const textLengths = {
-	"--studio-chars": chars(studio.label),
-	"--studio-cols": studio.lastColumn - studio.column + 1,
+	"--studio-chars": chars(studio.title),
+	"--studio-cols": 5,
 };
 ---
 
-<main class="content" data-page-content style={textLengths}>
+<main
+	class="content"
+	data-page-content
+	data-page={profile ? "profile" : "home"}
+	style={textLengths}
+>
 	<h1 class="content__heading">{heading}</h1>
+
+	{profile && (
+		<a
+			class="row-text bar-text"
+			href={profile.home.href}
+			data-item="home"
+			style={{ "--grid-col": 1 }}
+		>
+			{profile.home.text}
+		</a>
+	)}
 
 	{sections.map((section) => (
 		<div class="item">
@@ -77,6 +96,20 @@ const textLengths = {
 			</div>
 		</div>
 	))}
+
+	{profile && (
+		<>
+			<p class="row-text bar-text" data-item="author" style={{ "--grid-col": 8 }}>
+				{profile.author}
+			</p>
+			<div class="row-text profile-image" data-item="image">
+				<Image src={profile.image} alt="" layout="full-width" priority />
+				<canvas data-project-image aria-hidden="true" />
+			</div>
+			{/* Never shown: the running lines move by the size of the title's font */}
+			<p class="ticker" data-item="title" hidden />
+		</>
+	)}
 
 	{tickers.map(({ id, text, decorative }) => (
 		<p

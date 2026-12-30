@@ -135,6 +135,9 @@ export const GLITCH_TEAR_BLOCK = [0.07, 0.14] as const; // block width in the ce
 export const GLITCH_STRIP_WIDTH = [0.45, 0.95] as const; // share of stage width
 export const GLITCH_STRIP_SHIFT = [0.16, 0.46] as const; // sideways displacement as a share of stage width
 export const GLITCH_SHIFT_RETENTION = 0.6; // share of the last cut's shift kept by each affected gradient
+// Higher rows, such as the lower half of a participant's page, are left alone:
+// a flicker over so large an area would be a flash
+export const GLITCH_MAX_ROW_UNITS = 2;
 export const GLITCH_ROW_SWAP_RATIO = 0.3; // chance that a pair of adjacent affected gradients trades places
 export const GLITCH_DRIFT = [-0.06, 0.06] as const; // additional sideways shift per row, in stage widths
 export const GLITCH_BLOCK_WIDTH = [0.008, 0.045] as const; // pixel block width as a share of stage width

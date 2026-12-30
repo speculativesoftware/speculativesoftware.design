@@ -133,6 +133,50 @@ const mobileRows = (): TextRow[] => {
 	];
 };
 
+// A participant's page: the menu bar, an image down to the middle, the running
+// line with the project's title, one high gradient row and, as on the homepage,
+// the bottom bar with three gradient rows from there on. On phones the three menu
+// texts have a bar each, as on the homepage.
+function profileRows(isMobile: boolean): TextRow[] {
+	const step = TEXT_ROW_UNITS + 1;
+	const menuBar = (name: ItemName, n: number) =>
+		row(
+			name,
+			[name],
+			() => n * step,
+			() => TEXT_ROW_UNITS,
+		);
+	const top = isMobile
+		? [menuBar("home", 0), menuBar("about", 1), menuBar("author", 2)]
+		: [
+				row(
+					"top",
+					["home", "about", "author"],
+					() => 0,
+					() => TOP_ROW_UNITS,
+				),
+			];
+	const imageTop = () => (isMobile ? 2 * step + TEXT_ROW_UNITS : TOP_ROW_UNITS);
+	const lineTop = () => (state.unitCount - tickerUnits("subtitle")) / 2;
+	const fieldTop = () => lineTop() + tickerUnits("subtitle");
+	const bottom = isMobile ? mobileRows().slice(-2) : desktopRows().slice(-1);
+	const bottomTop = bottom[0]!.top;
+
+	return [
+		...top,
+		{
+			...row("image", ["image"], imageTop, () => lineTop() - imageTop()),
+			image: true,
+		},
+		row("subtitle", ["subtitle"], lineTop, () => tickerUnits("subtitle")),
+		{
+			...row("field", [], fieldTop, () => bottomTop() - fieldTop()),
+			gradient: true,
+		},
+		...bottom,
+	];
+}
+
 /** Where the bar of lines lies, in units: near the bottom edge */
 export function barRows() {
 	const bottom = state.unitCount - BAR_ROWS_BELOW;
@@ -143,7 +187,7 @@ const section = (
 	panels: SectionName[],
 	anchor: () => number,
 	opensUp = false,
-	trigger = anchor,
+	trigger: Section["trigger"] = anchor,
 ): Section => ({
 	panels,
 	anchor,
@@ -161,6 +205,22 @@ const section = (
 // when the visitor scrolls or swipes.
 function createSections(rows: TextRow[], isMobile: boolean): Section[] {
 	const index = (name: string) => () => rows.find((r) => r.name === name)!.index;
+	if (state.isProfile) {
+		return [
+			// Every menu bar opens it; on phones it opens below "About the Project"
+			isMobile
+				? section(["about"], index("about"), false, () =>
+						["home", "about", "author"].map((name) => index(name)()),
+					)
+				: section(["about"], index("top")),
+			section(
+				["address"],
+				() => index(isMobile ? "address" : "bottom")() - 1,
+				true,
+				index(isMobile ? "address" : "bottom"),
+			),
+		];
+	}
 	// On the desktop one click on the top row opens all three texts at once
 	if (!isMobile) {
 		return [
@@ -184,7 +244,8 @@ function createSections(rows: TextRow[], isMobile: boolean): Section[] {
 export function setFormat(isMobile: boolean) {
 	state.isMobile = isMobile;
 	document.documentElement.dataset.format = isMobile ? "mobile" : "desktop";
-	state.textRows = isMobile ? mobileRows() : desktopRows();
+	if (state.isProfile) state.textRows = profileRows(isMobile);
+	else state.textRows = isMobile ? mobileRows() : desktopRows();
 	state.sections = createSections(state.textRows, isMobile);
 }
 
@@ -243,7 +304,7 @@ export function setUnitCount(count: number) {
 	for (const row of state.textRows) {
 		fill(row.top());
 		row.index = slots.length;
-		add(row.units(), row);
+		add(row.units(), row.gradient ? undefined : row);
 	}
 	fill(count);
 	state.slots = slots;

@@ -120,8 +120,13 @@ function setSections(open: (section: Section) => boolean) {
 
 // Clicking a text row inverts all gradient rows. The button of a section also
 // opens or closes it; a click anywhere outside of an open section closes it.
+// A click on an image does only the latter.
 // Clicking a gradient row gives it a new random gradient.
 function activateRow(i: number, name?: SectionName) {
+	if (state.slots[i]?.textRow?.image) {
+		closeSections();
+		return;
+	}
 	if (isTextRow(i)) {
 		state.invertedAt = performance.now();
 		// The running lines in the middle invert without any noise
@@ -134,7 +139,7 @@ function activateRow(i: number, name?: SectionName) {
 	// The button of a text opens its section. So does the blue of its row, except
 	// on phones' bottom section, which has no row of its own.
 	const own = (section: Section) =>
-		name ? section.panels.includes(name) : isTextRow(i) && section.trigger() === i;
+		name ? section.panels.includes(name) : isTextRow(i) && [section.trigger()].flat().includes(i);
 	const moving = setSections((section) => own(section) && !section.open);
 	if (moving || isTextRow(i)) redrawNow();
 	else if (i >= 0) redrawRow(i);
@@ -447,6 +452,7 @@ function start() {
 	Object.assign(view, { canvas, ctx, crossH, crossV });
 
 	createRows();
+	state.isProfile = root.dataset.page === "profile";
 	setFormat(mobileFormat.matches);
 	attachTextLayer(root, { activateRow, closeSections, toggleSound });
 	syncPanels();
