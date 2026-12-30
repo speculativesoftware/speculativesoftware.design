@@ -1,28 +1,48 @@
-// Texts in src/data/site.ts may contain links written as in Markdown:
-// "The [Design Department](https://…) of …". Nothing else is interpreted.
+import { satteri } from "@astrojs/markdown-satteri";
+import { exhibition, site, studio } from "../data/site";
+import { plainText } from "./project-description";
 
-/** A piece of a text: plain text, or a link */
-export type TextPart = string | { text: string; href: string };
+const base = new URL(import.meta.env.SITE);
+const renderer = await satteri({
+	features: { smartPunctuation: true },
+	hastPlugins: [
+		{
+			name: "external-links",
+			element: {
+				filter: ["a"],
+				visit(node, ctx) {
+					const href = node.properties?.href;
+					if (typeof href !== "string") return;
+					if (new URL(href, base).origin === base.origin) return;
+					ctx.setProperty(node, "target", "_blank");
+					ctx.setProperty(node, "rel", "noopener noreferrer");
+				},
+			},
+		},
+	],
+}).createRenderer({});
 
-const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+export const exhibitionHtml = (await renderer.render(exhibition.description)).code;
+export const studioHtml = (await renderer.render(studio.description)).code;
 
-/** Splits a text into its plain pieces and its links */
-export function parseLinks(source: string): TextPart[] {
-	const parts: TextPart[] = [];
-	let last = 0;
-	for (const match of source.matchAll(LINK)) {
-		if (match.index > last) parts.push(source.slice(last, match.index));
-		parts.push({ text: match[1]!, href: match[2]! });
-		last = match.index + match[0].length;
+export async function descriptionText(markdown: string) {
+	return plainText((await renderer.render(markdown)).code);
+}
+
+export function warnIfDescriptionTooLong(text: string, source: string) {
+	const length = Array.from(text).length;
+	const limits = [];
+	if (length > 125) limits.push("og:description (125)");
+	if (length > 150) limits.push("meta description (150)");
+	if (limits.length) {
+		console.warn(
+			`[WARN] [metadata] ${source}: description has ${length} characters, exceeding ${limits.join(" and ")}.`,
+		);
 	}
-	if (last < source.length) parts.push(source.slice(last));
-	return parts;
 }
 
-/** The text without link syntax, for places that only take plain text */
-export function plainText(source: string): string {
-	return source.replace(LINK, "$1");
-}
+export const siteDescription = await descriptionText(site.description);
+warnIfDescriptionTooLong(siteDescription, "src/data/site.ts (site.description)");
 
 /** Shorten preview text at a word boundary, counting the ellipsis in the limit. */
 export function excerpt(text: string, limit: number): string {

@@ -83,10 +83,11 @@ jobs:
       - name: Build
         env:
           STAGING: "true"
-          SITE: ${{ steps.site.outputs.name }}
+          # Astro reserves SITE for the site's absolute URL.
+          BUNNY_SITE: ${{ steps.site.outputs.name }}
         run: |
           # Social crawlers need absolute image URLs on this branch's preview site.
-          url=$(pnpm dlx "$BUNNY_CLI" sites open "$SITE" --print < /dev/null)
+          url=$(pnpm dlx "$BUNNY_CLI" sites open "$BUNNY_SITE" --print < /dev/null)
           PREVIEW_URL="$url" pnpm run build
 
       - name: Deploy

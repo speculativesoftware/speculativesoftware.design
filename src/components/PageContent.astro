@@ -5,7 +5,6 @@
 // text: readable by assistive technology and agents, zoomable, selectable and
 // translatable.
 import type { PageModel, PageSection } from "../lib/page-model";
-import { parseLinks } from "../lib/rich-text";
 import Link from "./Link.astro";
 
 interface Props {
@@ -62,18 +61,18 @@ const textLengths = {
 				aria-hidden={section.repeat ? "true" : undefined}
 			>
 				<div class="panel__column" style={gridVars(section)}>
-					{section.paragraphs.map((lines) => (
+					{"html" in section ? (
+						<Fragment set:html={section.html} />
+					) : (
 						<p>
-							{lines.map((content, k) => (
+							{section.lines.map((line, k) => (
 								<>
 									{k > 0 && <br />}
-									{(typeof content === "string" ? parseLinks(content) : [content]).map((part) =>
-										typeof part === "string" ? part : <Link href={part.href}>{part.text}</Link>,
-									)}
+									{typeof line === "string" ? line : <Link href={line.href}>{line.text}</Link>}
 								</>
 							))}
 						</p>
-					))}
+					)}
 				</div>
 			</div>
 		</div>

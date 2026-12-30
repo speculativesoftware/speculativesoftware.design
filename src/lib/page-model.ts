@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import { exhibition, legal, participants, soundSwitch, studio } from "../data/site";
-import type { TextPart } from "./rich-text";
+import { exhibitionHtml, studioHtml } from "./rich-text";
 
 // The description of the page that the HTML (PageContent.astro) is built from.
 // The script (src/scripts/future-gradients) reads the rows from that HTML and
@@ -8,7 +8,7 @@ import type { TextPart } from "./rich-text";
 // technology and agents read always match.
 
 /** A text in the top row, with the lines that it opens below it */
-export interface PageSection {
+export type PageSection = {
 	/** Name of the section, also used by the script */
 	id: "studio" | "exhibition" | "participants" | "address" | "swipe";
 	/** Label of the button that opens it */
@@ -17,11 +17,9 @@ export interface PageSection {
 	column: number;
 	/** How far to the right its lines may run */
 	lastColumn: number;
-	/** Lines of the information section, as paragraphs of lines */
-	paragraphs: TextPart[][];
 	/** A second copy of a text, without a button: phones open it at the bottom when scrolling or swiping */
 	repeat?: boolean;
-}
+} & ({ html: string } | { lines: (string | { text: string; href: string })[] });
 
 /** A running line: its text is repeated, a dot between the repetitions */
 export interface PageTicker {
@@ -44,9 +42,6 @@ export interface PageModel {
 	legal: { links: typeof legal; column: number };
 }
 
-/** Splits a text into paragraphs at "\n\n" and into lines at "\n" */
-const toParagraphs = (text: string) => text.split("\n\n").map((p) => p.split("\n"));
-
 export async function homeModel(): Promise<PageModel> {
 	const projects = await getCollection("projects");
 	const participantLinks = projects
@@ -63,35 +58,35 @@ export async function homeModel(): Promise<PageModel> {
 				label: participants.label,
 				column: 1,
 				lastColumn: 2,
-				paragraphs: [participantLinks],
+				lines: participantLinks,
 			},
 			{
 				id: "exhibition",
 				label: exhibition.label,
 				column: 3,
 				lastColumn: 7,
-				paragraphs: toParagraphs(exhibition.description),
+				html: exhibitionHtml,
 			},
 			{
 				id: "studio",
 				label: studio.title,
 				column: 8,
 				lastColumn: 12,
-				paragraphs: toParagraphs(studio.description),
+				html: studioHtml,
 			},
 			{
 				id: "address",
 				label: exhibition.addressLabel,
 				column: 3,
 				lastColumn: 7,
-				paragraphs: [address],
+				lines: address,
 			},
 			{
 				id: "swipe",
 				label: exhibition.label,
 				column: 3,
 				lastColumn: 7,
-				paragraphs: toParagraphs(exhibition.description),
+				html: exhibitionHtml,
 				repeat: true,
 			},
 		],
