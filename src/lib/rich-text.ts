@@ -30,7 +30,6 @@ export async function descriptionText(markdown: string) {
 }
 
 export function warnIfDescriptionTooLong(text: string, source: string) {
-	if (!import.meta.env.PROD) return;
 	const length = Array.from(text).length;
 	const limits = [];
 	if (length > 125) limits.push("og:description (125)");
