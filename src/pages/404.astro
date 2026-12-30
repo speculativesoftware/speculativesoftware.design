@@ -1,0 +1,90 @@
+---
+// ABOUTME: Guides visitors from missing pages back to the exhibition.
+// ABOUTME: Keeps the home link fixed while the landing page glitch moves its letters.
+import DefaultLayout from "../layouts/default.astro";
+import "../styles/glitch.css";
+
+const message = "This isn’t the future you're looking for! Move";
+---
+
+<DefaultLayout title="404 — Page not found">
+	<main data-continuous>
+		<canvas aria-hidden="true"></canvas>
+		<h1 class="ticker__track" data-item="title" aria-label="404">
+			{Array.from("404", (letter) => (
+				<span class="ticker__letter">{letter}</span>
+			))}
+		</h1>
+		<h2 class="ticker__track">
+			{Array.from(message, (letter) =>
+				letter === " " ? letter : <span class="ticker__letter">{letter}</span>,
+			)}{" "}
+			<a href="/" aria-label="along">
+				{Array.from("along", (letter) => (
+					<span class="ticker__letter">{letter}</span>
+				))}{" "}
+				<span class="ticker__letter arrow" aria-hidden="true">
+					{"~>"}
+				</span>
+			</a>
+		</h2>
+	</main>
+	<script>
+		import "../scripts/future-gradients/not-found";
+	</script>
+</DefaultLayout>
+
+<style>
+	main {
+		position: relative;
+		isolation: isolate;
+		min-height: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		padding: var(--page-padding);
+		text-align: center;
+		font-family: var(--font-mono);
+	}
+
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -1;
+	}
+
+	h1,
+	h2 {
+		background: var(--white);
+		padding: 0.2em 0.4em;
+		max-width: 100%;
+		font-weight: 400;
+	}
+
+	h1 {
+		font-size: min(16vw, 20vh);
+		line-height: 1;
+	}
+
+	h2 {
+		font-size: clamp(1.25rem, 3vw, 3rem);
+		line-height: 1.25;
+		text-wrap: balance;
+	}
+
+	a {
+		display: inline-block;
+	}
+
+	a span {
+		pointer-events: none;
+	}
+
+	.arrow {
+		font-feature-settings: "ss03";
+	}
+</style>
