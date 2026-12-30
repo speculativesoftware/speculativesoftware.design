@@ -33,7 +33,7 @@ and `pnpm astro dev logs`. It serves at http://localhost:4321.
 | Participant names, project titles and descriptions        | `src/content/projects/<slug>/index.md`                    |
 | Participant page template                                 | `src/layouts/project.astro`                               |
 | Turning that data into what the page shows                | `src/lib/page-model.ts`                                   |
-| Links inside texts (`[text](url)`, nothing else)          | `src/lib/rich-text.ts`                                    |
+| Markdown descriptions and smart punctuation               | `src/lib/rich-text.ts`                                    |
 | Metadata, Open Graph, JSON-LD                             | `src/layouts/default.astro`, `src/lib/structured-data.ts` |
 | HTML of the page                                          | `src/components/PageContent.astro`                        |
 | Gradients, rows, interaction, sound (canvas, client-side) | `src/scripts/future-gradients/`                           |
@@ -50,7 +50,7 @@ and `pnpm astro dev logs`. It serves at http://localhost:4321.
 
 ## Conventions
 
-- **Exhibition texts live in `src/data/site.ts`.** Texts may contain Markdown-style links; use `plainText()` wherever only plain text fits (meta tags, JSON-LD).
+- **Exhibition texts live in `src/data/site.ts`.** Descriptions use Astro’s Markdown processor with smart punctuation. Use plain text from the rendered HTML for metadata and JSON-LD.
 - **Projects live in `src/content/projects/<slug>/index.md`.** Use `author` and `title` for the byline and project title, `url` for the author profile and `projectUrl` for the external project. Use `keywords` for article tags. Keep images beside `index.md` and use relative paths in `splashImage` and the Markdown body. The sharing description uses `description`, then the first Markdown paragraph, then the exhibition description. The project folder name determines the URL, unless `slug` is set in the frontmatter: keep the old name there when renaming a folder, because printed postcards link to it. The homepage lists participants from this collection.
 - Keep dates consistent: the displayed `dates`, the ISO `startDate`/`endDate`,
   and any dates written in descriptions or alt texts.

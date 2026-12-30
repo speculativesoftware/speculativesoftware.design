@@ -1,5 +1,5 @@
 // Exhibition texts and facts. Participant names and projects live in src/content/projects.
-// Texts here may contain links in the form [text](url), and nothing else from Markdown.
+// Descriptions use Markdown with smart punctuation.
 
 const name = "Fork the Future";
 const subtitle = "Speculating with Software";

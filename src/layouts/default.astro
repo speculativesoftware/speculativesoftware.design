@@ -2,7 +2,7 @@
 import { Font } from "astro:assets";
 import { PREVIEW_URL, STAGING } from "astro:env/server";
 import { colors, exhibition, site, studio } from "../data/site";
-import { excerpt } from "../lib/rich-text";
+import { excerpt, siteDescription } from "../lib/rich-text";
 import "../styles/globals.css";
 
 interface Props {
@@ -20,7 +20,7 @@ interface Props {
 const {
 	title = exhibition.title,
 	author = studio.title,
-	description = site.description,
+	description = siteDescription,
 	article,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
