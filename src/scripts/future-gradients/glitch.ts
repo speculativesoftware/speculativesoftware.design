@@ -156,8 +156,11 @@ function tearCenter(near: number) {
 
 	const strength = amplify(GLITCH_CENTER_STRENGTH, near);
 	const margin = Math.round(between(GLITCH_TEAR_ROWS));
-	const first = Math.max(0, rowOfItem("date") - margin);
-	const last = Math.min(rowOfItem("subtitle") + margin, rowOfItem("sound") - 1);
+	const center = Math.floor(state.slots.length / 2);
+	const first = Math.max(0, (state.textRows.length ? rowOfItem("date") : center) - margin);
+	const last = state.textRows.length
+		? Math.min(rowOfItem("subtitle") + margin, rowOfItem("sound") - 1)
+		: Math.min(center + margin, state.slots.length - 1);
 	for (let i = first; i <= last;) {
 		const length = Math.max(1, Math.round(between(GLITCH_BAND_ROWS)));
 		const end = Math.min(i + length, last + 1);
@@ -255,22 +258,27 @@ export const Glitch = {
 	/** Advances the burst clock and reports whether the canvas needs a redraw. */
 	advance(seconds: number) {
 		if (reducedMotion.matches || document.hidden || !state.fontsLoaded) return clear();
-		if (calm > 0) {
+		const continuous = root.hasAttribute("data-continuous");
+		if (!continuous && calm > 0) {
 			calm -= seconds;
 			return false;
 		}
 		if (remaining > 0) {
 			remaining -= seconds;
-			if (remaining <= 0) return clear();
-			const cuts = Math.ceil(remaining / cutDuration);
-			if (cuts >= cutsLeft) return false;
-			cutsLeft = cuts;
-			cut(proximity());
-			return true;
+			if (remaining <= 0) {
+				clear();
+				if (!continuous) return true;
+			} else {
+				const cuts = Math.ceil(remaining / cutDuration);
+				if (cuts >= cutsLeft) return false;
+				cutsLeft = cuts;
+				cut(proximity());
+				return true;
+			}
 		}
 		const near = proximity();
 		wait -= seconds * amplify(GLITCH_CENTER_RATE, near);
-		if (wait > 0) return false;
+		if (!continuous && wait > 0) return false;
 
 		wait = between(GLITCH_INTERVAL);
 		remaining = between(GLITCH_DURATION);

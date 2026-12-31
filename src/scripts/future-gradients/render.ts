@@ -196,7 +196,7 @@ export function drawGradientRows() {
 	for (let i = 0; i < state.slots.length; i++) {
 		if (!isTextRow(i)) drawRow(i, hovered);
 	}
-	drawOnTop(hovered); // the redrawn rows may lie under it
+	if (state.textRows.length) drawOnTop(hovered); // the redrawn rows may lie under it
 }
 
 /** Redraws a row whose hover has changed */

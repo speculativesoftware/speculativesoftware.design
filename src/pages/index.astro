@@ -6,6 +6,7 @@ import DefaultLayout from "../layouts/default.astro";
 import { homeModel } from "../lib/page-model";
 import { exhibitionData } from "../lib/structured-data";
 import "../styles/landing.css";
+import "../styles/glitch.css";
 
 // Inside a <script>, "</" must not end the element early
 const structuredData = JSON.stringify(exhibitionData(Astro.site!)).replaceAll("<", "\\u003c");
