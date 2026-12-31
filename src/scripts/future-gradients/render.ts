@@ -188,7 +188,7 @@ function drawLineBar(hovered: number) {
 // What lies on top of the rows: the fixed rows and the line bar
 function drawOnTop(hovered: number) {
 	for (const i of fixedRows()) drawRow(i, hovered);
-	drawLineBar(hovered);
+	if (!state.isProfile) drawLineBar(hovered);
 }
 
 export function drawGradientRows() {

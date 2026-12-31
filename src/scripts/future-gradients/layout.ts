@@ -133,6 +133,40 @@ const mobileRows = (): TextRow[] => {
 	];
 };
 
+// A participant's header ends with the title after the menu and the splash.
+// On phones each menu text has its own bar.
+function profileRows(isMobile: boolean): TextRow[] {
+	const step = TEXT_ROW_UNITS + 1;
+	const menuBar = (name: ItemName, n: number) =>
+		row(
+			name,
+			[name],
+			() => n * step,
+			() => TEXT_ROW_UNITS,
+		);
+	const top = isMobile
+		? [menuBar("home", 0), menuBar("author", 1)]
+		: [
+				row(
+					"top",
+					["home", "author"],
+					() => 0,
+					() => TOP_ROW_UNITS,
+				),
+			];
+	const imageTop = () => (isMobile ? step + TEXT_ROW_UNITS : TOP_ROW_UNITS);
+	const lineTop = () => state.unitCount - tickerUnits("subtitle");
+
+	return [
+		...top,
+		{
+			...row("image", ["image"], imageTop, () => lineTop() - imageTop()),
+			image: true,
+		},
+		row("subtitle", ["subtitle"], lineTop, () => tickerUnits("subtitle")),
+	];
+}
+
 /** Where the bar of lines lies, in units: near the bottom edge */
 export function barRows() {
 	const bottom = state.unitCount - BAR_ROWS_BELOW;
@@ -161,20 +195,17 @@ const section = (
 // when the visitor scrolls or swipes.
 function createSections(rows: TextRow[], isMobile: boolean): Section[] {
 	const index = (name: string) => () => rows.find((r) => r.name === name)!.index;
+	const addressRow = index(isMobile ? "address" : "bottom");
+	const address = section(["address"], () => addressRow() - 1, true, addressRow);
 	// On the desktop one click on the top row opens all three texts at once
 	if (!isMobile) {
-		return [
-			section(["participants", "exhibition", "studio"], index("top")),
-			// The address opens upward from the bottom row, which stays in place
-			section(["address"], () => index("bottom")() - 1, true, index("bottom")),
-		];
+		return [section(["participants", "exhibition", "studio"], index("top")), address];
 	}
 	return [
 		section(["exhibition"], index("exhibition")),
 		section(["studio"], index("studio")),
 		section(["participants"], index("participants")),
-		// The address opens upward from its row, and moves the rows above it up
-		section(["address"], () => index("address")() - 1, true, index("address")),
+		address,
 		// The exhibition's text again: opens below the last bar, on scrolling or swiping.
 		// The rows above it, that bar too, move up.
 		section(["swipe"], index("address"), true, () => -1),
@@ -184,8 +215,9 @@ function createSections(rows: TextRow[], isMobile: boolean): Section[] {
 export function setFormat(isMobile: boolean) {
 	state.isMobile = isMobile;
 	document.documentElement.dataset.format = isMobile ? "mobile" : "desktop";
-	state.textRows = isMobile ? mobileRows() : desktopRows();
-	state.sections = createSections(state.textRows, isMobile);
+	if (state.isProfile) state.textRows = profileRows(isMobile);
+	else state.textRows = isMobile ? mobileRows() : desktopRows();
+	state.sections = state.isProfile ? [] : createSections(state.textRows, isMobile);
 }
 
 // --- Rows and units ---------------------------------------------------------

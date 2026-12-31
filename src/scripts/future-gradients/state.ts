@@ -10,7 +10,11 @@ export type ItemName =
 	| "title"
 	| "subtitle"
 	| "sound"
-	| "legal";
+	| "legal"
+	// On participants' pages
+	| "home"
+	| "author"
+	| "image";
 
 /** The running lines of the middle, which the script measures */
 export type TickerName = "date" | "title" | "subtitle";
@@ -28,6 +32,8 @@ export interface TextRow {
 	inverted?: boolean;
 	/** Stays in place on the screen, on top of the rows that sections move: at the top or the bottom */
 	fixed?: "top" | "bottom";
+	/** Holds an image instead of text */
+	image?: boolean;
 }
 
 /** A row of the screen, a text row or a gradient row */
@@ -78,6 +84,7 @@ export const view = {} as {
 
 export const state = {
 	isMobile: false,
+	isProfile: false, // a participant's page instead of the homepage
 	textRows: [] as TextRow[],
 	sections: [] as Section[],
 

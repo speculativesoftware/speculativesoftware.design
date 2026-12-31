@@ -11,6 +11,7 @@ import {
 	GLITCH_DURATION,
 	GLITCH_GROUP_ROWS,
 	GLITCH_INTERVAL,
+	GLITCH_MAX_ROW_UNITS,
 	GLITCH_OPENING_DELAY,
 	GLITCH_ROW_BOOST,
 	GLITCH_ROW_FIELD,
@@ -65,7 +66,9 @@ function tearRows(near: number) {
 	const strength = amplify(GLITCH_CENTER_STRENGTH, near);
 	const rows = state.slots.flatMap(({ top, units, textRow }, index) => {
 		const center = (top + units / 2) / state.unitCount;
-		return !textRow && Math.abs(center - 0.5) <= GLITCH_ROW_FIELD ? [index] : [];
+		return !textRow && units <= GLITCH_MAX_ROW_UNITS && Math.abs(center - 0.5) <= GLITCH_ROW_FIELD
+			? [index]
+			: [];
 	});
 	const count = Math.round(between(GLITCH_ROWS) * amplify(GLITCH_ROW_BOOST, near));
 	while (state.strips.size < count && rows.length) {
@@ -149,6 +152,7 @@ function tearCenter(near: number) {
 	shiftLetters(left * window.innerWidth, (left + width) * window.innerWidth);
 	root.style.setProperty("--tear-left", `${left * 100}%`);
 	root.style.setProperty("--tear-right", `${(left + width) * 100}%`);
+	if (state.isProfile) return;
 
 	const strength = amplify(GLITCH_CENTER_STRENGTH, near);
 	const margin = Math.round(between(GLITCH_TEAR_ROWS));
@@ -161,7 +165,7 @@ function tearCenter(near: number) {
 		const block = between(GLITCH_TEAR_BLOCK) * strength;
 		const shift = direction() * between(GLITCH_STRIP_SHIFT) * strength;
 		for (; i < end; i++) {
-			if (isTextRow(i)) continue;
+			if (isTextRow(i) || state.slots[i]!.units > GLITCH_MAX_ROW_UNITS) continue;
 			state.strips.set(i, { source, left, width, shift, block, opacities: [] });
 		}
 	}

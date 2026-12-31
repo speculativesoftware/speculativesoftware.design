@@ -59,6 +59,7 @@ export const participants = {
 	/** Label of their section in the top row */
 	label: "Participants",
 	projectLink: "View project",
+	homeLink: "Back to Home",
 };
 
 /** The bar at the bottom. It does not open a section. */

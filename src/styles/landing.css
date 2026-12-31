@@ -45,7 +45,7 @@
 	:root {
 		--line-units: 2.04; /* height of a line in the information section, in units */
 		--phone-line-units: 2.244; /* the same on phones: 10% more */
-		--mono-advance: 0.62; /* character width of Monaspace Argon, in font sizes */
+		--mono-advance: 0.62; /* character width of Monaspace Neon, in font sizes */
 		--display-advance: 0.5; /* average character width of the studio label in Mona Sans, in font sizes */
 		--small-ticker-scale: 1; /* size of the dates and the subtitle on the desktop, compared with the menu bars' text */
 		--ticker-speed: 1; /* distance all running lines move per second, in sizes of the title's font */
@@ -94,10 +94,14 @@
 		--line-units: var(--phone-line-units);
 	}
 
-	.js,
-	.js body {
+	.js:not(:has(.project-stage)),
+	.js:not(:has(.project-stage)) body {
 		overflow: hidden;
 		overscroll-behavior: none;
+	}
+
+	.js:not(:has(.project-stage)),
+	.js .project-stage {
 		-webkit-user-select: none;
 		user-select: none; /* dragging scrolls the rows instead of selecting */
 	}
@@ -144,8 +148,8 @@
 
 	/* A mouse or pen in the desktop format gets the cross instead of the cursor */
 	@media (hover: hover) and (pointer: fine) {
-		.js[data-format="desktop"],
-		.js[data-format="desktop"] * {
+		.js[data-format="desktop"] :is(.stage, .content),
+		.js[data-format="desktop"] :is(.stage, .content) * {
 			cursor: none;
 		}
 	}
@@ -213,19 +217,24 @@
 		width: auto;
 	}
 
+	/* A link or a plain text in a menu bar is centered in its row, as a button is */
+	.js :is(a, p).bar-text {
+		align-content: center;
+	}
+
 	/* Desktop controls advertise their action before hover and invert individually */
-	.js[data-format="desktop"] button.bar-text {
+	.js[data-format="desktop"] :is(a, button).bar-text {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
 
-	.js[data-format="desktop"] :is(button.bar-text, .legal a):focus-visible {
+	.js[data-format="desktop"] :is(a.bar-text, button.bar-text, .legal a):focus-visible {
 		background: var(--white);
 		color: var(--blue);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.js[data-format="desktop"] :is(button.bar-text, .legal a):hover {
+		.js[data-format="desktop"] :is(a.bar-text, button.bar-text, .legal a):hover {
 			background: var(--white);
 			color: var(--blue);
 		}
@@ -380,6 +389,67 @@
 	.js .ticker__item::after {
 		content: attr(data-separator);
 		content: attr(data-separator) / "";
+	}
+
+	/* --- Participant header --- */
+
+	/* The canvas and its controls scroll together above the article. */
+	.js .project-stage {
+		position: relative;
+		isolation: isolate;
+		/* Keep the splash and title within roughly the upper half of the viewport. */
+		height: max(12rem, 50dvh);
+		overflow: clip;
+	}
+
+	.js .project-stage :is(.stage, .content, .row-text, .panel, .stage__cross) {
+		position: absolute;
+	}
+
+	.project-stage :is(.stage__canvas, .stage__cross--h) {
+		width: 100%;
+	}
+
+	.project-stage :is(.stage__canvas, .stage__cross--v) {
+		height: 100%;
+	}
+
+	.js .project-stage :is(.stage__canvas, .row-text) {
+		touch-action: pan-y pinch-zoom;
+	}
+
+	/* The image takes no clicks itself: the canvas under it does. */
+	.js .profile-image {
+		left: 0;
+		width: 100%;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.profile-image img,
+	.profile-image canvas {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.profile-image {
+		position: relative;
+		background: linear-gradient(to right, var(--white), var(--blue), var(--white));
+	}
+
+	.profile-image canvas {
+		position: absolute;
+		inset: 0;
+		image-rendering: pixelated;
+	}
+
+	:root:not(.js) .profile-image {
+		height: 20rem;
+	}
+
+	:root:not(.js) .project-stage :is(.ticker, .profile-image canvas) {
+		display: none;
 	}
 
 	/* --- Information sections --- */

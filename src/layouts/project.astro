@@ -1,20 +1,26 @@
 ---
-// ABOUTME: Presents a Markdown project with its author and exhibition link.
-// ABOUTME: Uses the author as the heading when the project has no title.
-import { Image } from "astro:assets";
+// ABOUTME: Presents project titles and splash images in an interactive canvas header.
+// ABOUTME: Places the rendered Markdown and project links below the header.
 import type { CollectionEntry } from "astro:content";
+import CanvasVersionScript from "../components/CanvasVersionScript.astro";
 import Link from "../components/Link.astro";
-import { exhibition, participants, site } from "../data/site";
+import PageContent from "../components/PageContent.astro";
+import Stage from "../components/Stage.astro";
+import { exhibition, legal, participants, site, soundSwitch } from "../data/site";
+import { profileModel } from "../lib/page-model";
 import { firstParagraph } from "../lib/project-description";
 import { descriptionText, excerpt, warnIfDescriptionTooLong } from "../lib/rich-text";
 import DefaultLayout from "./default.astro";
+import "../styles/landing.css";
 
 interface Props {
 	project: CollectionEntry<"projects">;
 }
 
 const { project } = Astro.props;
+const { name, street, postalCode, city } = exhibition.venue;
 const { author, url, projectUrl, title, keywords, splashImage, description } = project.data;
+const hasArticle = project.body?.trim() || projectUrl || keywords.length;
 const shareTitle = title ? `${title} — ${author}` : author;
 const pageTitle =
 	[`${shareTitle} — ${exhibition.name}`, shareTitle].find((text) => text.length <= 60) ??
@@ -23,7 +29,6 @@ const summary = description
 	? await descriptionText(description)
 	: firstParagraph(project.rendered?.html);
 if (summary) warnIfDescriptionTooLong(summary, project.filePath ?? project.id);
-const AuthorTag = title ? "p" : "h1";
 const shareImage =
 	typeof splashImage === "object"
 		? {
@@ -40,96 +45,57 @@ const shareImage =
 	description={summary}
 	article={{ title: shareTitle, authorUrl: url, keywords, image: shareImage }}
 >
+	<Fragment slot="head">
+		<CanvasVersionScript />
+	</Fragment>
 	<main>
-		<header>
-			{typeof splashImage === "string"
-				? splashImage && <img src={splashImage} alt="" crossorigin="anonymous" />
-				: splashImage && <Image src={splashImage} alt="" layout="full-width" priority />}
-			<canvas data-project-image aria-hidden="true"></canvas>
-			<a href="/">
-				<span class="arrow" aria-hidden="true">
-					&lt;~
-				</span>{" "}
-				{exhibition.name}
-			</a>
-			{title && <h1 class="title">{title}</h1>}
-			<AuthorTag>by {url ? <Link href={url}>{author}</Link> : author}</AuthorTag>
-			{keywords.length > 0 && <p class="keywords">{keywords.join(", ")}</p>}
+		<header class="project-stage" data-project-stage>
+			<Stage />
+			<PageContent model={profileModel(project.data)} />
 		</header>
-		<article>
-			<slot />
-			{projectUrl && (
-				<p>
-					<Link href={projectUrl}>{participants.projectLink}</Link>
-				</p>
-			)}
-		</article>
+		{hasArticle ? (
+			<article>
+				<slot />
+				{projectUrl && (
+					<p>
+						<Link href={projectUrl}>{participants.projectLink}</Link>
+					</p>
+				)}
+				{keywords.length > 0 && <p>{keywords.join(", ")}</p>}
+			</article>
+		) : null}
 	</main>
+	<footer>
+		<button type="button" data-sound hidden>
+			{soundSwitch.on}
+		</button>
+		<details>
+			<summary>{exhibition.addressLabel}</summary>
+			<address>
+				{name}
+				<br />
+				{street}
+				<br />
+				{postalCode} {city}
+			</address>
+		</details>
+		<div class="footer-links">
+			{legal.map(({ href, text }) => (
+				<a href={href}>{text}</a>
+			))}
+		</div>
+	</footer>
 	<script>
+		import "../scripts/future-gradients/main";
 		import "../scripts/project-header/main";
 	</script>
 </DefaultLayout>
 
 <style>
-	header {
-		/* A 3:1 crop, with room for labels on phones and a height limit on wide screens. */
-		--header-height: clamp(18rem, 100vw / 3, 32.5rem);
-		--label-gap: 0.75rem;
-		position: relative;
-		isolation: isolate;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: var(--label-gap);
-		min-height: var(--header-height);
-		padding: 1rem;
-		background: linear-gradient(to right, var(--white), var(--blue), var(--white));
-	}
-
-	header :global(img),
-	canvas {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		width: 100%;
-		height: 100%;
-		pointer-events: none;
-	}
-
-	header :global(img) {
-		object-fit: cover;
-	}
-
-	canvas {
-		image-rendering: pixelated;
-	}
-
-	header > :is(a, h1, p) {
-		max-width: 100%;
-		padding: 0.4em 0.75em;
-		background: var(--white);
-		overflow-wrap: anywhere;
-	}
-
-	h1 {
-		font-size: 1.5em;
-		line-height: 1.15;
-	}
-
-	.title {
-		margin-inline-start: var(--label-gap);
-		max-width: calc(100% - var(--label-gap));
-	}
-
-	.keywords {
-		margin-top: auto;
-	}
-
 	article {
 		max-width: var(--reading-width);
 		margin-inline: var(--page-padding);
 		padding-block: 2rem;
-
 		overflow-wrap: anywhere;
 	}
 
@@ -152,9 +118,98 @@ const shareImage =
 		overflow-x: auto;
 	}
 
-	span.arrow {
-		font-family: var(--font-mono);
-		font-feature-settings: "ss03";
-		font-size: 0.8em;
+	footer {
+		--footer-line-count: 45; /* vertical lines across the closing strip */
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--grid-gutter);
+		align-items: start;
+		padding-inline: var(--grid-margin);
+		background: var(--blue);
+		color: var(--white);
+	}
+
+	footer::after {
+		content: "";
+		grid-column: 1 / -1;
+		height: var(--unit, 0.5rem);
+		background: repeating-linear-gradient(
+			to right,
+			var(--blue) 0 var(--cross-width),
+			var(--white) var(--cross-width) calc(100% / var(--footer-line-count))
+		);
+	}
+
+	footer button {
+		grid-column: 1 / 3;
+		justify-self: start;
+	}
+
+	footer details {
+		grid-column: 3 / 8;
+	}
+
+	.footer-links {
+		grid-column: 8 / -1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5em;
+	}
+
+	footer :is(button, summary, a) {
+		padding-block: 0.25em;
+	}
+
+	footer :is(button, summary) {
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	footer :is(button, summary, a):focus-visible {
+		outline-color: currentColor;
+		outline-offset: -2px;
+	}
+
+	address {
+		font-style: normal;
+		padding-block-end: 0.25em;
+	}
+
+	@media (max-width: 767px) {
+		footer {
+			--footer-line-count: 23;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			column-gap: 0;
+		}
+
+		footer button {
+			grid-column: 1 / -1;
+			justify-self: stretch;
+			margin-inline: calc(-1 * var(--grid-margin));
+			padding-inline: var(--grid-margin);
+			background: var(--white);
+			color: var(--blue);
+			text-decoration: none;
+		}
+
+		footer details {
+			grid-column: 1;
+		}
+
+		.footer-links {
+			grid-column: 2 / -1;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0;
+		}
+
+		.footer-links a:first-child {
+			justify-self: center;
+		}
+
+		.footer-links a:last-child {
+			justify-self: end;
+		}
 	}
 </style>

@@ -120,8 +120,13 @@ function setSections(open: (section: Section) => boolean) {
 
 // Clicking a text row inverts all gradient rows. The button of a section also
 // opens or closes it; a click anywhere outside of an open section closes it.
+// A click on an image does only the latter.
 // Clicking a gradient row gives it a new random gradient.
 function activateRow(i: number, name?: SectionName) {
+	if (state.slots[i]?.textRow?.image) {
+		closeSections();
+		return;
+	}
 	if (isTextRow(i)) {
 		state.invertedAt = performance.now();
 		// The running lines in the middle invert without any noise
@@ -278,9 +283,9 @@ function setPointer(x: number | null, y: number | null) {
 	if (after >= 0) redrawRow(after);
 }
 
-function moveCross(event: MouseEvent) {
-	view.crossH.style.transform = `translateY(${event.clientY}px)`;
-	view.crossV.style.transform = `translateX(${event.clientX}px)`;
+function moveCross(x: number, y: number) {
+	view.crossH.style.transform = `translateY(${y}px)`;
+	view.crossV.style.transform = `translateX(${x}px)`;
 	view.crossV.toggleAttribute("data-visible", true);
 	showHorizontalLine();
 }
@@ -297,28 +302,40 @@ function scrollRows(pixels: number) {
 	state.scrolled += pixels / view.canvas.clientWidth;
 }
 
+// The participant header scrolls with the page; the rows use canvas coordinates.
+const stageY = (clientY: number) =>
+	clientY - (state.isProfile ? view.canvas.getBoundingClientRect().top : 0);
+
 // A mouse or pen hovers; a finger does so for as long as it touches the screen
 function followPointer(event: PointerEvent) {
-	if (event.pointerType !== "touch" && finePointer.matches) moveCross(event);
+	const y = stageY(event.clientY);
+	if (event.pointerType !== "touch" && finePointer.matches) moveCross(event.clientX, y);
 	else hideCross();
-	setPointer(event.clientX, event.clientY);
+	setPointer(event.clientX, y);
 }
 
 function listen() {
 	const { canvas } = view;
+	const header = canvas.closest<HTMLElement>("[data-project-stage]");
+	const surface = header ?? document.documentElement;
 
-	window.addEventListener("pointermove", followPointer);
+	surface.addEventListener("pointermove", followPointer);
 
-	document.documentElement.addEventListener("pointerleave", () => {
+	const leave = () => {
 		hideCross();
 		setPointer(null, null);
-	});
+	};
+	surface.addEventListener("pointerleave", leave);
+	if (header) window.addEventListener("scroll", leave, { passive: true });
 
-	window.addEventListener(
+	surface.addEventListener(
 		"wheel",
 		(event) => {
 			// A pinch gesture or Ctrl + wheel zooms the page, which must keep working
 			if (event.ctrlKey) return;
+			// Vertical scrolling moves from the participant header to its article.
+			const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+			if (header && !horizontal) return;
 			// A section whose text does not fit scrolls it instead
 			if ((event.target as Element).closest?.(".panel[data-scrolls]")) return;
 			event.preventDefault();
@@ -327,8 +344,8 @@ function listen() {
 				swipeBottomSection(event.deltaY > 0);
 				return;
 			}
-			const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-			if (finePointer.matches) moveCross(event);
+			const delta = horizontal ? event.deltaX : event.deltaY;
+			if (finePointer.matches) moveCross(event.clientX, stageY(event.clientY));
 			scrollRows(event.deltaMode === 1 ? delta * 16 : delta); // lines to pixels
 		},
 		{ passive: false },
@@ -336,7 +353,7 @@ function listen() {
 
 	// Dragging scrolls too: the rows follow the pointer sideways. Inside an
 	// information section, dragging selects text instead.
-	window.addEventListener("pointerdown", (event) => {
+	surface.addEventListener("pointerdown", (event) => {
 		state.dragged = false;
 		const target = event.target as Element;
 		if (event.pointerType === "touch") followPointer(event);
@@ -364,7 +381,7 @@ function listen() {
 		}
 		if (press.axis === "y") {
 			const dy = event.clientY - press.y;
-			if (Math.abs(dy) >= SWIPE_DISTANCE) {
+			if (!header && Math.abs(dy) >= SWIPE_DISTANCE) {
 				swipeBottomSection(dy < 0); // swiping up opens
 				press.y = event.clientY;
 			}
@@ -381,7 +398,7 @@ function listen() {
 	window.addEventListener("pointerup", release);
 	window.addEventListener("pointercancel", release);
 
-	window.addEventListener(
+	surface.addEventListener(
 		"click",
 		(event) => {
 			if ((!state.dragged || event.detail === 0) && Glitch.settle()) drawAll();
@@ -397,7 +414,7 @@ function listen() {
 
 	canvas.addEventListener("click", (event) => {
 		if (state.dragged) return; // the end of a drag is not a click
-		const i = rowAt(event.clientY);
+		const i = rowAt(stageY(event.clientY));
 		if (i >= 0) activateRow(i); // -1 is inside an information section
 	});
 
@@ -447,6 +464,7 @@ function start() {
 	Object.assign(view, { canvas, ctx, crossH, crossV });
 
 	createRows();
+	state.isProfile = root.dataset.page === "profile";
 	setFormat(mobileFormat.matches);
 	attachTextLayer(root, { activateRow, closeSections, toggleSound });
 	syncPanels();
@@ -458,7 +476,7 @@ function start() {
 	requestAnimationFrame(evolve);
 	resumeSound();
 	// A visitor who has already used the switch in this visit needs no hint
-	if (!soundChosen()) startBlinking(root.querySelector("[data-sound]"));
+	if (!state.isProfile && !soundChosen()) startBlinking(root.querySelector("[data-sound]"));
 }
 
 start();

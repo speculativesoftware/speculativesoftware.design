@@ -36,13 +36,13 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.local(),
-			name: "Monaspace Argon",
+			name: "Monaspace Neon",
 			cssVariable: "--font-mono",
 			fallbacks: ["monospace"],
 			options: {
 				variants: [
 					{
-						src: ["./src/assets/fonts/monaspace-argon-variable.woff2"],
+						src: ["./src/assets/fonts/monaspace-neon-variable.woff2"],
 						weight: "200 800",
 						style: "normal",
 					},

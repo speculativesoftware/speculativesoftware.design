@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { exhibition, legal, participants, soundSwitch, studio } from "../data/site";
 import { exhibitionHtml, studioHtml } from "./rich-text";
 
@@ -29,7 +29,17 @@ export interface PageTicker {
 	decorative: boolean;
 }
 
+/** What only a participant's page shows */
+export interface ProfileParts {
+	home: { text: string; href: string };
+	author: string;
+	authorUrl?: string;
+	/** Fills the upper half, as a two-color bitmap */
+	image?: ImageMetadata | string;
+}
+
 export interface PageModel {
+	profile?: ProfileParts;
 	/** Main heading of the page, for assistive technology and search engines */
 	heading: string;
 	/** The texts of the top row, left to right. Their sections all open together below it. */
@@ -42,13 +52,47 @@ export interface PageModel {
 	legal: { links: typeof legal; column: number };
 }
 
+// The address opens from the homepage's bottom bar.
+function addressSection(): PageSection {
+	const { name, street, postalCode, city } = exhibition.venue;
+	return {
+		id: "address",
+		label: exhibition.addressLabel,
+		column: 3,
+		lastColumn: 7,
+		lines: [name, street, `${postalCode} ${city}`],
+	};
+}
+
+const bottomBar = { sound: soundSwitch, legal: { links: legal, column: 8 } };
+
+export function profileModel({
+	author,
+	url,
+	title,
+	splashImage,
+}: CollectionEntry<"projects">["data"]): PageModel {
+	const heading = title || author;
+	return {
+		heading,
+		profile: {
+			home: { text: participants.homeLink, href: "/" },
+			author,
+			authorUrl: url,
+			image: splashImage,
+		},
+		sections: [],
+		// The id gives it the size and speed of the line below the homepage's title
+		tickers: [{ id: "subtitle", text: heading, decorative: true }],
+		...bottomBar,
+	};
+}
+
 export async function homeModel(): Promise<PageModel> {
 	const projects = await getCollection("projects");
 	const participantLinks = projects
 		.sort((a, b) => a.data.author.localeCompare(b.data.author, "en"))
 		.map(({ id, data }) => ({ text: data.author, href: `/participants/${id}/` }));
-	const { name, street, postalCode, city } = exhibition.venue;
-	const address = [name, street, `${postalCode} ${city}`];
 
 	return {
 		heading: exhibition.title,
@@ -74,13 +118,7 @@ export async function homeModel(): Promise<PageModel> {
 				lastColumn: 12,
 				html: studioHtml,
 			},
-			{
-				id: "address",
-				label: exhibition.addressLabel,
-				column: 3,
-				lastColumn: 7,
-				lines: address,
-			},
+			addressSection(),
 			{
 				id: "swipe",
 				label: exhibition.label,
@@ -95,7 +133,6 @@ export async function homeModel(): Promise<PageModel> {
 			{ id: "title", text: exhibition.name, decorative: true },
 			{ id: "subtitle", text: exhibition.subtitle, decorative: true },
 		],
-		sound: soundSwitch,
-		legal: { links: legal, column: 8 },
+		...bottomBar,
 	};
 }
