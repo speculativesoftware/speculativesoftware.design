@@ -45,7 +45,7 @@
 	:root {
 		--line-units: 2.04; /* height of a line in the information section, in units */
 		--phone-line-units: 2.244; /* the same on phones: 10% more */
-		--mono-advance: 0.62; /* character width of Monaspace Argon, in font sizes */
+		--mono-advance: 0.62; /* character width of Monaspace Neon, in font sizes */
 		--display-advance: 0.5; /* average character width of the studio label in Mona Sans, in font sizes */
 		--small-ticker-scale: 1; /* size of the dates and the subtitle on the desktop, compared with the menu bars' text */
 		--ticker-speed: 1; /* distance all running lines move per second, in sizes of the title's font */
