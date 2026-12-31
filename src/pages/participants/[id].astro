@@ -1,7 +1,7 @@
 ---
 /* ABOUTME: Builds a static page for each participant's Markdown file. */
-/* ABOUTME: Passes the project metadata to the project layout. */
-import { getCollection, type CollectionEntry } from "astro:content";
+/* ABOUTME: Passes the rendered Markdown and project metadata to the project layout. */
+import { getCollection, render, type CollectionEntry } from "astro:content";
 import ProjectLayout from "../../layouts/project.astro";
 
 export async function getStaticPaths() {
@@ -14,6 +14,9 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const { Content } = await render(project);
 ---
 
-<ProjectLayout project={project} />
+<ProjectLayout project={project}>
+	<Content />
+</ProjectLayout>

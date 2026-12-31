@@ -13,7 +13,6 @@ export type ItemName =
 	| "legal"
 	// On participants' pages
 	| "home"
-	| "about"
 	| "author"
 	| "image";
 
@@ -35,8 +34,6 @@ export interface TextRow {
 	fixed?: "top" | "bottom";
 	/** Holds an image instead of text */
 	image?: boolean;
-	/** Not a text row at all, but one gradient row of the given height */
-	gradient?: boolean;
 }
 
 /** A row of the screen, a text row or a gradient row */
@@ -56,7 +53,7 @@ export interface GlitchStrip {
 	opacities: number[]; // one per block, stable until the next cut
 }
 
-export type SectionName = "studio" | "exhibition" | "participants" | "address" | "swipe" | "about";
+export type SectionName = "studio" | "exhibition" | "participants" | "address" | "swipe";
 
 /**
  * An information section. It opens right below a row, or above it, and shift is
@@ -67,8 +64,8 @@ export interface Section {
 	panels: SectionName[];
 	/** The row, as an index into the slots, that the section opens below or above */
 	anchor: () => number;
-	/** The text rows whose blue also opens it; -1 for none */
-	trigger: () => number | number[];
+	/** The text row whose blue also opens it, or -1 */
+	trigger: () => number;
 	/** Opens upward: the rows above its anchor move up, instead of those below moving down */
 	opensUp: boolean;
 	units: number; // height when open, measured from the HTML of its texts

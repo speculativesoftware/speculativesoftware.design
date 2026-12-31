@@ -94,10 +94,14 @@
 		--line-units: var(--phone-line-units);
 	}
 
-	.js,
-	.js body {
+	.js:not(:has(.project-stage)),
+	.js:not(:has(.project-stage)) body {
 		overflow: hidden;
 		overscroll-behavior: none;
+	}
+
+	.js:not(:has(.project-stage)),
+	.js .project-stage {
 		-webkit-user-select: none;
 		user-select: none; /* dragging scrolls the rows instead of selecting */
 	}
@@ -144,8 +148,8 @@
 
 	/* A mouse or pen in the desktop format gets the cross instead of the cursor */
 	@media (hover: hover) and (pointer: fine) {
-		.js[data-format="desktop"],
-		.js[data-format="desktop"] * {
+		.js[data-format="desktop"] :is(.stage, .content),
+		.js[data-format="desktop"] :is(.stage, .content) * {
 			cursor: none;
 		}
 	}
@@ -387,9 +391,34 @@
 		content: attr(data-separator) / "";
 	}
 
-	/* --- The image in the upper half of a participant's page --- */
+	/* --- Participant header --- */
 
-	/* Takes no clicks itself: the canvas under it does */
+	/* The canvas and its controls scroll together above the article. */
+	.js .project-stage {
+		position: relative;
+		isolation: isolate;
+		/* Keep the splash and title within roughly the upper half of the viewport. */
+		height: max(12rem, 50dvh);
+		overflow: clip;
+	}
+
+	.js .project-stage :is(.stage, .content, .row-text, .panel, .stage__cross) {
+		position: absolute;
+	}
+
+	.project-stage :is(.stage__canvas, .stage__cross--h) {
+		width: 100%;
+	}
+
+	.project-stage :is(.stage__canvas, .stage__cross--v) {
+		height: 100%;
+	}
+
+	.js .project-stage :is(.stage__canvas, .row-text) {
+		touch-action: pan-y pinch-zoom;
+	}
+
+	/* The image takes no clicks itself: the canvas under it does. */
 	.js .profile-image {
 		left: 0;
 		width: 100%;
@@ -406,6 +435,7 @@
 
 	.profile-image {
 		position: relative;
+		background: linear-gradient(to right, var(--white), var(--blue), var(--white));
 	}
 
 	.profile-image canvas {
@@ -416,6 +446,10 @@
 
 	:root:not(.js) .profile-image {
 		height: 20rem;
+	}
+
+	:root:not(.js) .project-stage :is(.ticker, .profile-image canvas) {
+		display: none;
 	}
 
 	/* --- Information sections --- */

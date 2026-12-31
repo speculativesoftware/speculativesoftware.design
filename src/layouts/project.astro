@@ -1,11 +1,12 @@
 ---
-// ABOUTME: Presents a participant's page on the rows of the homepage's canvas.
-// ABOUTME: Shows placeholders for now; the head already describes the project.
+// ABOUTME: Presents project titles and splash images in an interactive canvas header.
+// ABOUTME: Places the rendered Markdown and project links below the header.
 import type { CollectionEntry } from "astro:content";
 import CanvasVersionScript from "../components/CanvasVersionScript.astro";
+import Link from "../components/Link.astro";
 import PageContent from "../components/PageContent.astro";
 import Stage from "../components/Stage.astro";
-import { exhibition, site } from "../data/site";
+import { exhibition, legal, participants, site, soundSwitch } from "../data/site";
 import { profileModel } from "../lib/page-model";
 import { firstParagraph } from "../lib/project-description";
 import { descriptionText, excerpt, warnIfDescriptionTooLong } from "../lib/rich-text";
@@ -17,7 +18,9 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { author, url, title, keywords, splashImage, description } = project.data;
+const { name, street, postalCode, city } = exhibition.venue;
+const { author, url, projectUrl, title, keywords, splashImage, description } = project.data;
+const hasArticle = project.body?.trim() || projectUrl || keywords.length;
 const shareTitle = title ? `${title} — ${author}` : author;
 const pageTitle =
 	[`${shareTitle} — ${exhibition.name}`, shareTitle].find((text) => text.length <= 60) ??
@@ -45,10 +48,92 @@ const shareImage =
 	<Fragment slot="head">
 		<CanvasVersionScript />
 	</Fragment>
-	<Stage />
-	<PageContent model={profileModel()} />
+	<main>
+		<header class="project-stage" data-project-stage>
+			<Stage />
+			<PageContent model={profileModel(project.data)} />
+		</header>
+		{hasArticle ? (
+			<article>
+				<slot />
+				{projectUrl && (
+					<p>
+						<Link href={projectUrl}>{participants.projectLink}</Link>
+					</p>
+				)}
+				{keywords.length > 0 && <p>{keywords.join(", ")}</p>}
+			</article>
+		) : null}
+	</main>
+	<footer>
+		<button type="button" data-sound hidden>
+			{soundSwitch.on}
+		</button>
+		<details>
+			<summary>{exhibition.addressLabel}</summary>
+			<address>
+				{name}
+				<br />
+				{street}
+				<br />
+				{postalCode} {city}
+			</address>
+		</details>
+		{legal.map(({ href, text }) => (
+			<a href={href}>{text}</a>
+		))}
+	</footer>
 	<script>
 		import "../scripts/future-gradients/main";
 		import "../scripts/project-header/main";
 	</script>
 </DefaultLayout>
+
+<style>
+	article {
+		max-width: var(--reading-width);
+		margin-inline: var(--page-padding);
+		padding-block: 2rem;
+		overflow-wrap: anywhere;
+	}
+
+	@media (min-width: 48rem) {
+		article {
+			margin-inline-start: calc(var(--grid-margin) + var(--column-step));
+		}
+	}
+
+	article > :global(* + *) {
+		margin-top: 1em;
+	}
+
+	article :global(img) {
+		max-width: 100%;
+		height: auto;
+	}
+
+	article :global(pre) {
+		overflow-x: auto;
+	}
+
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem 1.5rem;
+		padding: var(--page-padding);
+	}
+
+	footer :is(button, summary) {
+		cursor: pointer;
+	}
+
+	footer button {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	address {
+		font-style: normal;
+	}
+</style>

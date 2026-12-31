@@ -152,12 +152,11 @@ function tearCenter(near: number) {
 	shiftLetters(left * window.innerWidth, (left + width) * window.innerWidth);
 	root.style.setProperty("--tear-left", `${left * 100}%`);
 	root.style.setProperty("--tear-right", `${(left + width) * 100}%`);
+	if (state.isProfile) return;
 
 	const strength = amplify(GLITCH_CENTER_STRENGTH, near);
 	const margin = Math.round(between(GLITCH_TEAR_ROWS));
-	// Participants' pages have no dates above their line
-	const date = rowOfItem("date");
-	const first = Math.max(0, (date < 0 ? rowOfItem("subtitle") : date) - margin);
+	const first = Math.max(0, rowOfItem("date") - margin);
 	const last = Math.min(rowOfItem("subtitle") + margin, rowOfItem("sound") - 1);
 	for (let i = first; i <= last;) {
 		const length = Math.max(1, Math.round(between(GLITCH_BAND_ROWS)));

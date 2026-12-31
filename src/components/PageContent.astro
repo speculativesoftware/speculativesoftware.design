@@ -15,6 +15,7 @@ interface Props {
 
 const { model } = Astro.props;
 const { heading, sections, tickers, sound, legal, profile } = model;
+const Container = profile ? "div" : "main";
 
 // Place of a section's lines on the 12-column grid (see landing.css)
 const gridVars = ({ column, lastColumn }: PageSection) => ({
@@ -37,7 +38,7 @@ const textLengths = {
 };
 ---
 
-<main
+<Container
 	class="content"
 	data-page-content
 	data-page={profile ? "profile" : "home"}
@@ -46,14 +47,31 @@ const textLengths = {
 	<h1 class="content__heading">{heading}</h1>
 
 	{profile && (
-		<a
-			class="row-text bar-text"
-			href={profile.home.href}
-			data-item="home"
-			style={{ "--grid-col": 1 }}
-		>
-			{profile.home.text}
-		</a>
+		<>
+			<a
+				class="row-text bar-text"
+				href={profile.home.href}
+				data-item="home"
+				style={{ "--grid-col": 1 }}
+			>
+				{profile.home.text}
+			</a>
+			<p class="row-text bar-text" data-item="author" style={{ "--grid-col": 8 }}>
+				{profile.authorUrl ? (
+					<Link href={profile.authorUrl}>{profile.author}</Link>
+				) : (
+					profile.author
+				)}
+			</p>
+			<div class="row-text profile-image" data-item="image">
+				{typeof profile.image === "string"
+					? profile.image && <img src={profile.image} alt="" crossorigin="anonymous" />
+					: profile.image && <Image src={profile.image} alt="" layout="full-width" priority />}
+				<canvas data-project-image aria-hidden="true" />
+			</div>
+			{/* Never shown: the running lines move by the size of the title's font */}
+			<p class="ticker" data-item="title" hidden />
+		</>
 	)}
 
 	{sections.map((section) => (
@@ -97,20 +115,6 @@ const textLengths = {
 		</div>
 	))}
 
-	{profile && (
-		<>
-			<p class="row-text bar-text" data-item="author" style={{ "--grid-col": 8 }}>
-				{profile.author}
-			</p>
-			<div class="row-text profile-image" data-item="image">
-				<Image src={profile.image} alt="" layout="full-width" priority />
-				<canvas data-project-image aria-hidden="true" />
-			</div>
-			{/* Never shown: the running lines move by the size of the title's font */}
-			<p class="ticker" data-item="title" hidden />
-		</>
-	)}
-
 	{tickers.map(({ id, text, decorative }) => (
 		<p
 			class:list={["row-text", "ticker", { "ticker--small": id !== "title" }]}
@@ -128,13 +132,17 @@ const textLengths = {
 		</p>
 	))}
 
-	<button class="row-text bar-text sound" type="button" data-item="sound" data-sound hidden>
-		{sound.on}
-	</button>
+	{!profile && (
+		<>
+			<button class="row-text bar-text sound" type="button" data-item="sound" data-sound hidden>
+				{sound.on}
+			</button>
 
-	<div class="row-text bar-text legal" data-item="legal" style={{ "--grid-col": legal.column }}>
-		{legal.links.map(({ href, text }) => (
-			<a href={href}>{text}</a>
-		))}
-	</div>
-</main>
+			<div class="row-text bar-text legal" data-item="legal" style={{ "--grid-col": legal.column }}>
+				{legal.links.map(({ href, text }) => (
+					<a href={href}>{text}</a>
+				))}
+			</div>
+		</>
+	)}
+</Container>

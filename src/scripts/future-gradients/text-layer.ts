@@ -68,7 +68,7 @@ export function highlightRow(i: number, on: boolean) {
 
 export function attachTextLayer(element: HTMLElement, actions: TextActions) {
 	root = element;
-	soundButton = root.querySelector<HTMLButtonElement>("[data-sound]");
+	soundButton = document.querySelector<HTMLButtonElement>("[data-sound]");
 	for (const text of root.querySelectorAll<HTMLElement>(".row-text[data-item]")) {
 		items.set(text.dataset.item as ItemName, text);
 		const track = text.querySelector<HTMLElement>("[data-ticker-track]");
@@ -78,7 +78,12 @@ export function attachTextLayer(element: HTMLElement, actions: TextActions) {
 		panels.set(panel.dataset.panel as SectionName, panel);
 	}
 
-	if (soundButton) soundButton.hidden = false;
+	if (soundButton) {
+		soundButton.hidden = false;
+		soundButton.addEventListener("click", (event) => {
+			if (state.isProfile || event.detail === 0 || !state.dragged) actions.toggleSound();
+		});
+	}
 	showSoundLabel();
 
 	root.addEventListener("click", (event) => {
@@ -89,11 +94,7 @@ export function attachTextLayer(element: HTMLElement, actions: TextActions) {
 			return;
 		}
 		const target = event.target as Element;
-		if (target.closest("[data-sound]")) {
-			actions.toggleSound();
-			return;
-		}
-		if (target.closest("a")) return;
+		if (target.closest("a, [data-sound]")) return;
 		const text = target.closest<HTMLElement>(".row-text[data-item]");
 		if (!text) return;
 		const row = rowOfItem(text.dataset.item as ItemName);
@@ -235,7 +236,9 @@ export function placeText() {
 	const topFixed = state.textRows.find((r) => r.fixed === "top");
 	const bottomFixed = state.textRows.find((r) => r.fixed === "bottom");
 	const topEdge = topFixed ? rowBottom(topFixed.index) : 0;
-	const bottomEdge = bottomFixed ? rowTop(bottomFixed.index) : unitY(barRows().top);
+	const bottomEdge = bottomFixed
+		? rowTop(bottomFixed.index)
+		: unitY(state.isProfile ? state.unitCount : barRows().top);
 
 	for (const row of state.textRows) {
 		const covered = fixed.includes(row.index)

@@ -1,6 +1,5 @@
-import { getCollection } from "astro:content";
-import placeholderImage from "../assets/placeholder-project.jpg";
-import { exhibition, legal, participants, profile, soundSwitch, studio } from "../data/site";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { exhibition, legal, participants, soundSwitch, studio } from "../data/site";
 import { exhibitionHtml, studioHtml } from "./rich-text";
 
 // The description of the page that the HTML (PageContent.astro) is built from.
@@ -11,7 +10,7 @@ import { exhibitionHtml, studioHtml } from "./rich-text";
 /** A text in the top row, with the lines that it opens below it */
 export type PageSection = {
 	/** Name of the section, also used by the script */
-	id: "studio" | "exhibition" | "participants" | "address" | "swipe" | "about";
+	id: "studio" | "exhibition" | "participants" | "address" | "swipe";
 	/** Label of the button that opens it */
 	label: string;
 	/** Grid column of the label and of the lines (desktop format) */
@@ -34,8 +33,9 @@ export interface PageTicker {
 export interface ProfileParts {
 	home: { text: string; href: string };
 	author: string;
+	authorUrl?: string;
 	/** Fills the upper half, as a two-color bitmap */
-	image: ImageMetadata;
+	image?: ImageMetadata | string;
 }
 
 export interface PageModel {
@@ -52,7 +52,7 @@ export interface PageModel {
 	legal: { links: typeof legal; column: number };
 }
 
-// The address, which opens from the bottom bar of every page
+// The address opens from the homepage's bottom bar.
 function addressSection(): PageSection {
 	const { name, street, postalCode, city } = exhibition.venue;
 	return {
@@ -66,26 +66,24 @@ function addressSection(): PageSection {
 
 const bottomBar = { sound: soundSwitch, legal: { links: legal, column: 8 } };
 
-export function profileModel(): PageModel {
+export function profileModel({
+	author,
+	url,
+	title,
+	splashImage,
+}: CollectionEntry<"projects">["data"]): PageModel {
+	const heading = title || author;
 	return {
-		heading: `${profile.title} — ${profile.author}`,
+		heading,
 		profile: {
-			home: { text: profile.homeLink, href: "/" },
-			author: profile.author,
-			image: placeholderImage,
+			home: { text: participants.homeLink, href: "/" },
+			author,
+			authorUrl: url,
+			image: splashImage,
 		},
-		sections: [
-			{
-				id: "about",
-				label: profile.aboutLabel,
-				column: 3,
-				lastColumn: 7,
-				lines: [profile.aboutText],
-			},
-			addressSection(),
-		],
+		sections: [],
 		// The id gives it the size and speed of the line below the homepage's title
-		tickers: [{ id: "subtitle", text: profile.title, decorative: false }],
+		tickers: [{ id: "subtitle", text: heading, decorative: true }],
 		...bottomBar,
 	};
 }
