@@ -155,7 +155,7 @@ function profileRows(isMobile: boolean): TextRow[] {
 				),
 			];
 	const imageTop = () => (isMobile ? step + TEXT_ROW_UNITS : TOP_ROW_UNITS);
-	const lineTop = () => state.unitCount - tickerUnits("subtitle");
+	const lineTop = () => state.profileHeaderUnits - tickerUnits("subtitle");
 
 	return [
 		...top,
@@ -267,7 +267,8 @@ export function setUnitCount(count: number) {
 	const fill = (end: number) => {
 		const space = end - y;
 		if (space < 0.001) return;
-		const rows = Math.max(1, Math.round(space));
+		// Header slots and gradient slots share the same pool of rows.
+		const rows = Math.min(MAX_ROWS - slots.length, Math.max(1, Math.round(space)));
 		for (let n = 0; n < rows; n++) add(space / rows);
 		y = end;
 	};

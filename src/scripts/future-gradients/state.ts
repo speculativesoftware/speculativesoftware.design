@@ -85,6 +85,7 @@ export const view = {} as {
 export const state = {
 	isMobile: false,
 	isProfile: false, // a participant's page instead of the homepage
+	profileHeaderUnits: 0, // menu, splash and title above the gradient rows
 	textRows: [] as TextRow[],
 	sections: [] as Section[],
 

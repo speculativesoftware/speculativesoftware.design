@@ -54,17 +54,19 @@ const shareImage =
 			<Stage />
 			<PageContent model={profileModel(project.data)} />
 		</header>
-		{hasArticle ? (
-			<article>
-				<slot />
-				{projectUrl && (
-					<p>
-						<Link href={projectUrl}>{participants.projectLink}</Link>
-					</p>
-				)}
-				{keywords.length > 0 && <p>{keywords.join(", ")}</p>}
-			</article>
-		) : null}
+		<div class="project-copy">
+			{hasArticle ? (
+				<article>
+					<slot />
+					{projectUrl && (
+						<p>
+							<Link href={projectUrl}>{participants.projectLink}</Link>
+						</p>
+					)}
+					{keywords.length > 0 && <p>{keywords.join(", ")}</p>}
+				</article>
+			) : null}
+		</div>
 	</main>
 	<footer>
 		<button type="button" data-sound hidden>
@@ -93,16 +95,37 @@ const shareImage =
 </DefaultLayout>
 
 <style>
+	:global(body) {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+		min-height: 100dvh;
+	}
+
+	main {
+		display: flex;
+		flex-direction: column;
+		flex: 1 0 auto;
+		overflow: clip;
+	}
+
+	.project-copy {
+		position: relative;
+		flex: 1;
+		padding-block: var(--page-padding);
+	}
+
 	article {
-		max-width: var(--reading-width);
-		margin-inline: var(--page-padding);
-		padding-block: 2rem;
+		max-width: calc(var(--reading-width) + 2 * var(--page-padding));
+		margin-inline: var(--grid-margin);
+		padding: var(--page-padding);
+		background: var(--white);
 		overflow-wrap: anywhere;
 	}
 
 	@media (min-width: 48rem) {
 		article {
-			margin-inline-start: calc(var(--grid-margin) + var(--column-step));
+			margin-inline-start: calc(var(--grid-margin) + var(--column-step) - var(--page-padding));
 		}
 	}
 

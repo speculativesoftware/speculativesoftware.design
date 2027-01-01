@@ -224,7 +224,13 @@ function resize() {
 		setFormat(mobileFormat.matches);
 		syncPanels();
 	}
-	updateLayout(pickUnitCount(canvas.height, canvas.clientHeight, remPixels()));
+	// Size the menu from one viewport, as on the landing page. The project canvas
+	// also covers the header so the gradients can fill the screen after it scrolls away.
+	const headerHeight = canvas.closest<HTMLElement>("[data-project-stage]")?.clientHeight ?? 0;
+	const height = canvas.clientHeight - headerHeight;
+	const units = pickUnitCount(Math.round(height * devicePixelRatio), height, remPixels());
+	state.profileHeaderUnits = (headerHeight * units) / height;
+	updateLayout(units + state.profileHeaderUnits);
 }
 
 // --- Continuous change --------------------------------------------------------

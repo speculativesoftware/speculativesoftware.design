@@ -359,13 +359,13 @@
 
 	/* --- Participant header --- */
 
-	/* The canvas and its controls scroll together above the article. */
+	/* Once the header scrolls out of view, the remaining canvas stays behind the article. */
 	.js .project-stage {
-		position: relative;
+		--header-height: max(12rem, 50dvh); /* menu, splash and title together */
+		position: sticky;
+		top: calc(-1 * var(--header-height));
+		height: var(--header-height);
 		isolation: isolate;
-		/* Keep the splash and title within roughly the upper half of the viewport. */
-		height: max(12rem, 50dvh);
-		overflow: clip;
 	}
 
 	.js .project-stage :is(.stage, .content, .row-text, .panel, .stage__cross) {
@@ -376,7 +376,11 @@
 		width: 100%;
 	}
 
-	.project-stage :is(.stage__canvas, .stage__cross--v) {
+	.project-stage .stage__canvas {
+		height: calc(100% + 100dvh);
+	}
+
+	.project-stage .stage__cross--v {
 		height: 100%;
 	}
 
