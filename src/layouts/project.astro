@@ -7,9 +7,10 @@ import Link from "../components/Link.astro";
 import PageContent from "../components/PageContent.astro";
 import Stage from "../components/Stage.astro";
 import { exhibition, legal, participants, site, soundSwitch } from "../data/site";
-import { profileModel } from "../lib/page-model";
+import { gridVars, profileModel, readingColumns } from "../lib/page-model";
 import { firstParagraph } from "../lib/project-description";
 import { descriptionText, excerpt, warnIfDescriptionTooLong } from "../lib/rich-text";
+import { BOTTOM_ROW_UNITS, TEXT_ROW_UNITS } from "../scripts/future-gradients/config";
 import DefaultLayout from "./default.astro";
 import "../styles/landing.css";
 import "../styles/glitch.css";
@@ -54,9 +55,9 @@ const shareImage =
 			<Stage />
 			<PageContent model={profileModel(project.data)} />
 		</header>
-		<div class="project-copy">
+		<div class="project-copy page-grid">
 			{hasArticle ? (
-				<article>
+				<article class="reading" style={gridVars(readingColumns)}>
 					<slot />
 					{projectUrl && (
 						<p>
@@ -68,7 +69,10 @@ const shareImage =
 			) : null}
 		</div>
 	</main>
-	<footer>
+	<footer
+		class="page-grid"
+		style={{ "--desktop-bar-units": BOTTOM_ROW_UNITS, "--phone-bar-units": TEXT_ROW_UNITS }}
+	>
 		<button type="button" data-sound hidden>
 			{soundSwitch.on}
 		</button>
@@ -116,21 +120,18 @@ const shareImage =
 	}
 
 	article {
-		max-width: calc(var(--reading-width) + 2 * var(--page-padding));
-		margin-inline: var(--grid-margin);
+		box-sizing: content-box;
+		min-width: 0;
 		padding: var(--page-padding);
 		background: var(--white);
 		overflow-wrap: anywhere;
 	}
 
-	@media (min-width: 48rem) {
+	@media (width > 767px) {
 		article {
-			margin-inline-start: calc(var(--grid-margin) + var(--column-step) - var(--page-padding));
+			/* Keep the text on the grid and extend the white background into the gutters. */
+			margin-inline: calc(-1 * var(--page-padding));
 		}
-	}
-
-	article > :global(* + *) {
-		margin-top: 1em;
 	}
 
 	article :global(img) {
@@ -143,12 +144,9 @@ const shareImage =
 	}
 
 	footer {
+		--bar-units: var(--desktop-bar-units);
 		--footer-line-count: 45; /* vertical lines across the closing strip */
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: var(--grid-gutter);
-		align-items: start;
-		padding-inline: var(--grid-margin);
+		font-size: var(--bar-size, var(--body-size));
 		background: var(--blue);
 		color: var(--white);
 	}
@@ -181,7 +179,7 @@ const shareImage =
 	}
 
 	footer :is(button, summary, a) {
-		padding-block: 0.25em;
+		line-height: max(1em, calc(var(--bar-units) * var(--unit, 0.5rem)));
 	}
 
 	footer :is(button, summary) {
@@ -201,8 +199,13 @@ const shareImage =
 	}
 
 	@media (max-width: 767px) {
+		.project-copy {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
 		footer {
 			--footer-line-count: 23;
+			--bar-units: var(--phone-bar-units);
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			column-gap: 0;
 		}

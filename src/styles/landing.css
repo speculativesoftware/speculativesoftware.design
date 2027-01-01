@@ -43,10 +43,8 @@
 /* With JavaScript: the canvas paints the rows, and the text lies on them */
 @layer page {
 	:root {
-		--line-units: 2.04; /* height of a line in the information section, in units */
-		--phone-line-units: 2.244; /* the same on phones: 10% more */
+		--phone-line-units: 2.244; /* height of a line in the phone panels, in canvas units */
 		--mono-advance: 0.62; /* character width of Monaspace Neon, in font sizes */
-		--display-advance: 0.5; /* average character width of the studio label in Mona Sans, in font sizes */
 		--small-ticker-scale: 1; /* size of the dates and the subtitle on the desktop, compared with the menu bars' text */
 		--ticker-speed: 1; /* distance all running lines move per second, in sizes of the title's font */
 		--phone-ticker-speed: 1.2; /* the same on phones: 20% faster */
@@ -59,9 +57,6 @@
 		/* --unit is set by text-layer.ts */
 	}
 
-	/* The texts of the menu bars have the size of the body text, smaller where the
-	   studio's title would not fit its columns. PageContent.astro gives its
-	   characters (--studio-chars) and its columns (--studio-cols). */
 	.js .content {
 		/* Lies over the canvas; clicks between the texts reach it */
 		position: fixed;
@@ -69,17 +64,12 @@
 		inset: 0;
 		pointer-events: none;
 
-		--bar-size: min(
-			var(--body-size),
-			(var(--studio-cols) * var(--column-step) - var(--grid-gutter)) /
-				(var(--studio-chars) * var(--display-advance))
-		);
 		--small-ticker-size: calc(var(--bar-size) * var(--small-ticker-scale));
 	}
 
 	/* On phones each text has a row of its own and the whole width. The running
 	   lines go faster, and the dates and the subtitle are as large as the menu bars. */
-	.js[data-format="mobile"] .content {
+	.js[data-format="mobile"] {
 		--chevron-scale: 1.35; /* chevron size relative to the label */
 		--chevron-gap: 0.4; /* space before the chevron in chevron font sizes */
 		--chevron-width: 0.307; /* width of the angle quote in Mona Sans, in font sizes */
@@ -89,9 +79,11 @@
 			(100vw - 2 * var(--grid-margin)) /
 				(var(--studio-chars) * var(--display-advance) + var(--chevron-advance))
 		);
-		--small-ticker-size: var(--bar-size);
 		--ticker-speed: var(--phone-ticker-speed);
-		--line-units: var(--phone-line-units);
+	}
+
+	.js[data-format="mobile"] .content {
+		--small-ticker-size: var(--bar-size);
 	}
 
 	.js:not(:has(.project-stage)),
@@ -194,10 +186,7 @@
 
 	/* The texts of the menu bars: in the font and size of the body text, on the grid */
 	.js .bar-text {
-		left: var(
-			--bar-left,
-			calc(var(--grid-margin) + (var(--grid-col) - 1) * (var(--col-width) + var(--grid-gutter)))
-		);
+		left: var(--bar-left, calc(var(--grid-margin) + (var(--grid-col) - 1) * var(--column-step)));
 		margin-left: calc(-1 * var(--focus-room));
 		padding: 0 var(--focus-room);
 		font-family: var(--font-display);
@@ -426,17 +415,10 @@
 
 	/* Lines on a grid of units, uncovered by text-layer.ts as a section opens */
 	.js .panel {
-		display: grid;
 		position: fixed;
 		top: 0;
-		right: var(--grid-margin);
-		left: var(--grid-margin);
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: var(--grid-gutter);
-		align-items: start;
+		inset-inline: 0;
 		padding-block: calc(var(--section-padding) * var(--unit));
-		font-size: var(--body-size);
-		line-height: calc(var(--line-units) * var(--unit));
 		visibility: hidden;
 		/* A text longer than the room on the screen scrolls inside its section.
 		   text-layer.ts sets the room as max-height. */
@@ -451,31 +433,17 @@
 
 	.js .panel__column {
 		grid-row: 1;
-		grid-column: var(--grid-col) / calc(var(--grid-last) + 1);
 		pointer-events: auto;
 		-webkit-user-select: text;
 		user-select: text;
 	}
 
-	/* An empty line between paragraphs */
-	.js .panel p + p {
-		margin-top: calc(var(--line-units) * var(--unit));
-	}
-
-	/* Desktop reading text follows the font size rather than the canvas row height. */
-	.js[data-format="desktop"] .panel {
-		font-size: 1.125rem;
-		line-height: 1.4;
-	}
-
-	.js[data-format="desktop"] .panel p + p {
-		margin-top: 1em;
-	}
-
 	/* On phones the columns follow each other, an empty line apart */
 	.js[data-format="mobile"] .panel {
+		--paragraph-spacing: calc(var(--phone-line-units) * var(--unit));
 		grid-template-columns: minmax(0, 1fr);
-		row-gap: calc(var(--line-units) * var(--unit));
+		line-height: var(--paragraph-spacing);
+		row-gap: var(--paragraph-spacing);
 	}
 
 	/* The exhibition's text a second time, which only phones open, at the bottom */

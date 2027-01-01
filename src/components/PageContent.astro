@@ -5,8 +5,7 @@
 // text: readable by assistive technology and agents, zoomable, selectable and
 // translatable.
 import { Image } from "astro:assets";
-import { studio } from "../data/site";
-import type { PageModel, PageSection } from "../lib/page-model";
+import { gridVars, type PageModel } from "../lib/page-model";
 import Link from "./Link.astro";
 
 interface Props {
@@ -17,33 +16,12 @@ const { model } = Astro.props;
 const { heading, sections, tickers, sound, legal, profile } = model;
 const Container = profile ? "div" : "main";
 
-// Place of a section's lines on the 12-column grid (see landing.css)
-const gridVars = ({ column, lastColumn }: PageSection) => ({
-	"--grid-col": column,
-	"--grid-last": lastColumn,
-});
-
 // A running line repeats its text with a dot between the repetitions; with
 // JavaScript it is repeated until it fills the screen (see text-layer.ts)
 const separator = " · ";
-
-// What CSS needs to size the top row's texts to fit their columns (--bar-size) and
-// the length of the studio's title and the columns of its text.
-const chars = (text: string) => [...text].length;
-// The studio's section runs from column 8 to 12. Profiles have no such section,
-// but their menu bars are the same size.
-const textLengths = {
-	"--studio-chars": chars(studio.title),
-	"--studio-cols": 5,
-};
 ---
 
-<Container
-	class="content"
-	data-page-content
-	data-page={profile ? "profile" : "home"}
-	style={textLengths}
->
+<Container class="content" data-page-content data-page={profile ? "profile" : "home"}>
 	<h1 class="content__heading">{heading}</h1>
 
 	{profile && (
