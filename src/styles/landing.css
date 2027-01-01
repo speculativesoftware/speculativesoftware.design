@@ -53,7 +53,7 @@
 		--title-speed: 1.265;
 		--subtitle-speed: 1;
 		--focus-room: 3px; /* room for the focus outline around a top row's text, without moving it */
-		--section-padding: 2; /* space before the first and after the last line, in units */
+		--section-padding: calc(2 * var(--unit)); /* two canvas rows above and below the text */
 		/* --unit is set by text-layer.ts */
 	}
 
@@ -418,7 +418,7 @@
 		position: fixed;
 		top: 0;
 		inset-inline: 0;
-		padding-block: calc(var(--section-padding) * var(--unit));
+		padding-block: var(--section-padding);
 		visibility: hidden;
 		/* A text longer than the room on the screen scrolls inside its section.
 		   text-layer.ts sets the room as max-height. */
@@ -438,11 +438,14 @@
 		user-select: text;
 	}
 
+	.js[data-format="mobile"] :is(.panel, .reading) {
+		--paragraph-spacing: calc(var(--phone-line-units) * var(--unit));
+		line-height: var(--paragraph-spacing);
+	}
+
 	/* On phones the columns follow each other, an empty line apart */
 	.js[data-format="mobile"] .panel {
-		--paragraph-spacing: calc(var(--phone-line-units) * var(--unit));
 		grid-template-columns: minmax(0, 1fr);
-		line-height: var(--paragraph-spacing);
 		row-gap: var(--paragraph-spacing);
 	}
 

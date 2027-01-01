@@ -201,6 +201,11 @@ const shareImage =
 	@media (max-width: 767px) {
 		.project-copy {
 			grid-template-columns: minmax(0, 1fr);
+			padding: 0;
+		}
+
+		article {
+			padding: var(--section-padding, var(--page-padding)) var(--grid-margin);
 		}
 
 		footer {
