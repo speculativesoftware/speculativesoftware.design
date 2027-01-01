@@ -462,6 +462,16 @@
 		margin-top: calc(var(--line-units) * var(--unit));
 	}
 
+	/* Desktop reading text follows the font size rather than the canvas row height. */
+	.js[data-format="desktop"] .panel {
+		font-size: 1.125rem;
+		line-height: 1.4;
+	}
+
+	.js[data-format="desktop"] .panel p + p {
+		margin-top: 1em;
+	}
+
 	/* On phones the columns follow each other, an empty line apart */
 	.js[data-format="mobile"] .panel {
 		grid-template-columns: minmax(0, 1fr);
