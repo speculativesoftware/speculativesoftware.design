@@ -45,11 +45,6 @@
 		--body-size: 0.975rem;
 		--page-padding: 1.5rem; /* inset around the reading column */
 		--reading-width: 39rem; /* maximum width of prose */
-		--reading-size: 1.125rem; /* desktop reading text */
-		--reading-line-height: 1.4; /* multiple of the reading size */
-		--paragraph-spacing: 1em; /* gap between blocks of prose */
-		--display-advance: 0.5; /* average width of a studio label character in em */
-		--studio-cols: 5; /* menu columns available for the studio title */
 		/* Grid of the desktop format: 12 columns */
 		--grid-gutter: 40px;
 		--grid-margin: 4px; /* GRID_MARGIN in config.ts holds the same value */
@@ -57,6 +52,7 @@
 		/* n columns are n column widths and the n - 1 gutters between them */
 		--column-step: calc(var(--col-width) + var(--grid-gutter));
 	}
+
 	html,
 	body {
 		height: 100%;
@@ -69,6 +65,7 @@
 		font-weight: 600;
 		/* Keeps the fallback font the size of Mona Sans while it loads */
 		font-size-adjust: from-font;
+
 	}
 	pre,
 	code {
@@ -84,42 +81,6 @@
 	:focus-visible {
 		outline: var(--cross-width) solid var(--blue);
 		outline-offset: 2px;
-	}
-}
-
-@layer base {
-	/* Menu text shrinks only when the studio title would not fit its columns. */
-	.js {
-		--bar-size: min(
-			var(--body-size),
-			(var(--studio-cols) * var(--column-step) - var(--grid-gutter)) /
-				(var(--studio-chars) * var(--display-advance))
-		);
-	}
-
-	.js .panel,
-	.page-grid {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: var(--grid-gutter);
-		align-items: start;
-		padding-inline: var(--grid-margin);
-	}
-
-	/* Desktop reading text follows the font size rather than the canvas row height. */
-	@media (width > 767px) {
-		.js .panel__column,
-		.page-grid > .reading {
-			grid-column: var(--grid-col) / calc(var(--grid-last) + 1);
-			max-width: var(--reading-width);
-			font-size: var(--reading-size);
-			line-height: var(--reading-line-height);
-		}
-	}
-
-	.js .panel__column > * + *,
-	.reading > * + * {
-		margin-top: var(--paragraph-spacing);
 	}
 }
 
