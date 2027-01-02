@@ -6,7 +6,7 @@ url: ""
 projectUrl: ""
 title: "On Behalf of Us: What AI agents share, retain & infer."
 keywords: ["agentic AI", "data visualization", "personal finance"]
-splashImage: ""
+splashImage: "splash.jpg"
 description: "On Behalf of Us explores what AI agents remember, share and infer from one person’s financial data."
 ---
 
