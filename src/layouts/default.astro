@@ -23,6 +23,8 @@ const {
 	description = siteDescription,
 	article,
 } = Astro.props;
+// Both menus use the studio title to size the bar text, including on participant pages.
+const studioChars = [...studio.title].length;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = article?.image || { ...site.image, src: site.image.path };
 const imageOrigin = STAGING && PREVIEW_URL ? PREVIEW_URL : Astro.site;
@@ -33,7 +35,10 @@ const shareImage = new URL(
 ---
 
 <!doctype html>
-<html lang="en" style={{ "--blue": colors.blue, "--white": colors.white }}>
+<html
+	lang="en"
+	style={{ "--blue": colors.blue, "--white": colors.white, "--studio-chars": studioChars }}
+>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />

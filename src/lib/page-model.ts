@@ -52,14 +52,21 @@ export interface PageModel {
 	legal: { links: typeof legal; column: number };
 }
 
+export const readingColumns = { column: 3, lastColumn: 7 };
+
+// Place the reading column and section texts on the shared 12-column grid.
+export const gridVars = ({ column, lastColumn }: typeof readingColumns) => ({
+	"--grid-col": column,
+	"--grid-last": lastColumn,
+});
+
 // The address opens from the homepage's bottom bar.
 function addressSection(): PageSection {
 	const { name, street, postalCode, city } = exhibition.venue;
 	return {
 		id: "address",
 		label: exhibition.addressLabel,
-		column: 3,
-		lastColumn: 7,
+		...readingColumns,
 		lines: [name, street, `${postalCode} ${city}`],
 	};
 }
@@ -107,8 +114,7 @@ export async function homeModel(): Promise<PageModel> {
 			{
 				id: "exhibition",
 				label: exhibition.label,
-				column: 3,
-				lastColumn: 7,
+				...readingColumns,
 				html: exhibitionHtml,
 			},
 			{
@@ -122,8 +128,7 @@ export async function homeModel(): Promise<PageModel> {
 			{
 				id: "swipe",
 				label: exhibition.label,
-				column: 3,
-				lastColumn: 7,
+				...readingColumns,
 				html: exhibitionHtml,
 				repeat: true,
 			},
